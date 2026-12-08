@@ -1,0 +1,190 @@
+# Seiten-Baukasten (Section-Editor) – Konzept
+
+Stand 09.12.2026 · Len. Phase W im [SPRINTPLAN](SPRINTPLAN.md), Entscheidung 108. Löst Entscheidung 14 („ein Template mit Einstellungen“) ab und
+erweitert Phase G. Entscheidung 37 gilt weiter: kein eigenes HTML oder CSS vom Händler.
+
+## Ziel
+
+Shops werden aus **Abschnitten** (Sections) zusammengesetzt, wie in Shopify OS 2.0: Händler ordnen
+Abschnitte frei an, setzen denselben Abschnitt mehrfach ein, füllen ihn mit **Blöcken** (z. B. „Box“
+in „Boxen“) und stellen alles in einem Editor mit Live-Vorschau ein. Das Design kommt aus Figma: Aus
+einem Seitenlayout entstehen **Komponenten im Code**, die danach alle Händler nutzen können.
+
+Entschieden (Len, 08.12.):
+
+1. Neue Abschnitte (auch die, die für einen bestimmten Shop entstehen) stehen **allen Händlern**
+   zur Verfügung. Sie werden darum allgemein benannt („Boxen-Kacheln“ statt „<Shopname> Boxen“)
+   und lesen nur Design-Tokens – kein fest eingebautes Aussehen eines Shops.
+2. **Frei anlegbare Landingpages** gehören dazu.
+3. Aus Figma kommen **Seitenlayouts** (keine Komponentenbibliothek). Wir zerlegen sie in
+   Abschnitte und Blöcke (siehe „Von Figma zum Abschnitt“).
+
+## Begriffe
+
+| Begriff       | Bedeutung                                                                                                         |
+| ------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Abschnitt     | Ein Baustein der Seite, z. B. Banner, Boxen-Kacheln, FAQ. Code (React) + Beschreibung seiner Einstellungen        |
+| Block         | Wiederholbares Element in einem Abschnitt, z. B. eine Box, eine Frage, ein Logo                                   |
+| Einstellung   | Ein Feld eines Abschnitts oder Blocks (Text, Bild, Produkt, Link, Auswahl, Regler …)                              |
+| Vorlage       | Die Abschnittsliste eines Seitentyps: Startseite, Produkt, Kategorie, Landingpage                                 |
+| Gruppe        | Abschnitte, die auf allen Seiten stehen: Kopfbereich (Laufband, Kopfzeile), Fußbereich                           |
+| Registry      | Die Liste aller Abschnitte im Code; nur was dort steht, kann im Editor gewählt und im Shop gezeigt werden          |
+
+## Bausteine
+
+### 1. Registry der Abschnitte (`packages/db/src/sections/`, exportiert als `@wawisys/db/sections`)
+
+Jeder Abschnitt wird einmal beschrieben – ohne React, damit Admin, Shop, MCP und Datenbank-Schicht
+dieselbe Beschreibung nutzen:
+
+```ts
+defineSection({
+  type: "box-tiles",
+  label: "Boxen-Kacheln",
+  group: "Produkte",
+  settings: {
+    title: text({ label: "Überschrift", max: 80, default: "Entdecke unsere Boxen" }),
+    columns: range({ label: "Spalten (Desktop)", min: 1, max: 4, default: 3 }),
+    aspect: select({ label: "Bildformat", options: ASPECTS, default: "hochkant" }),
+  },
+  blocks: {
+    box: {
+      label: "Box",
+      settings: {
+        badge: text({ label: "Badge", max: 20 }),
+        product: product({ label: "Produkt" }),
+        image: image({ label: "Bild" }),
+        background: color({ label: "Hintergrund" }),
+      },
+    },
+  },
+  maxBlocks: 12,
+  presets: [/* Startinhalt beim Hinzufügen */],
+});
+```
+
+- **Feldtypen:** `text`, `textarea`, `richtext` (Format der Inhaltsseiten, `content-rules.ts`),
+  `image` (nur aus dem eigenen Medienspeicher), `product`, `products`, `category`, `link`
+  (`safeHref`), `select`, `range`, `toggle`, `color`. Jeder Feldtyp bringt seine Prüfung mit:
+  Längen, Grenzen, erlaubte Werte, Kontrast bei Farben.
+- **Prüfen wie `resolveTheme`:** gespeichertes JSON → immer vollständige, gültige Werte. Unbekannte
+  Abschnitte, Blöcke und Felder fallen weg, fehlende bekommen den Standardwert. So zerlegt kein
+  Template-Update eine Seite, und Claude kann nichts Ungültiges speichern.
+- **Keine neue Abhängigkeit:** `packages/db` hat kein Zod; die Prüfung ist handgeschrieben wie in
+  `theme.ts`. Admin-Aktionen und MCP prüfen ihre Eingabe weiter mit Zod am Rand (harte Regel 4).
+
+### 2. Seitenmodell im Theme
+
+Vorlagen und Gruppen liegen **im Theme-JSON** (`theme.templates`). Damit gelten Entwurf,
+Vorschau-Link, Veröffentlichen, Verlauf, „per Claude“ und die letzten 10 Versionen aus Phase G
+ohne neue Tabellen auch für Seiten.
+
+```ts
+interface SectionInstance {
+  id: string;           // kurz, zufällig, stabil (für Editor und Anker)
+  type: string;         // Schlüssel aus der Registry
+  visible: boolean;
+  settings: Record<string, unknown>;
+  blocks: { id: string; type: string; visible: boolean; settings: Record<string, unknown> }[];
+}
+theme.templates = {
+  home: SectionInstance[] | null,       // null = aus den alten Feldern abgeleitet (Übergang)
+  // später: product, category, header, footer, pages: { [schluessel]: SectionInstance[] }
+}
+```
+
+- **Grenzen** (`TEMPLATE_LIMITS`): 40 Abschnitte je Vorlage, 50 Blöcke je Abschnitt, 30
+  Landingpage-Vorlagen, Theme-JSON höchstens 1 MB.
+- **Übergang:** Solange `templates.home` fehlt, wird die Startseite aus den bisherigen Feldern
+  (`sections`, `heroTitle`, `usps`, `textBlock` …) abgeleitet – bestehende Shops sehen gleich aus.
+  Speichert der Editor das erste Mal, gilt nur noch `templates.home`; die alten Felder bleiben für
+  Claude-Werkzeuge bestehen, bis W5 sie umstellt.
+- **Landingpages:** Inhaltsseiten (`content_pages`, kind `page`) bekommen eine Spalte `template`.
+  Leer = Textseite wie bisher; gesetzt = die Seite zeigt die Vorlage `theme.templates.pages[template]`.
+  Titel, Adresse, Menü und SEO bleiben an der Inhaltsseite, die Gestaltung am Theme – wie bei
+  Shopify (Seite + Vorlage). Neue Spalte → Migration, RLS hat die Tabelle schon.
+
+### 3. Darstellung im Shop (`apps/storefront/src/sections/`)
+
+- Je Abschnitt eine Server-Komponente; eine Liste `RENDERERS[type]` verbindet Registry und Code.
+  Ein Test prüft, dass jeder Typ der Registry einen Renderer hat und umgekehrt.
+- `SectionList` rendert eine Vorlage: unsichtbare und leere Abschnitte fallen weg, der erste mit
+  Bildern lädt sofort (LCP), Abstände wie bisher aus `--shop-gap`.
+- Jeder Abschnitt trägt `data-section="<id>"` (Editor: anklicken, hervorheben) und seine
+  `data-wws`-Anker (Zusatz-CSS aus G6). Anker in neuen Abschnitten kommen in `CSS_ANCHORS`.
+- Abschnitte lesen **nur Design-Tokens** (CSS-Variablen aus `themeStyle`). Farbfelder eines
+  Abschnitts werden zu Variablen am Abschnitt (`--section-bg`), nie zu Klassen mit Hex-Werten.
+- Daten (Produkte, Kategorien) holt jeder Abschnitt selbst über `withTenant`; gleiche Abfragen
+  einer Seite werden mit `cache()` zusammengelegt.
+
+### 4. Editor im Admin (Einstellungen → Shop gestalten → Seiten)
+
+Aufbau wie bei bekannten Theme-Editoren, mobil zuerst:
+
+- **Links:** Baum mit Kopfbereich, Vorlage, Fußbereich; Abschnitte und ihre Blöcke; „Abschnitt
+  hinzufügen“ (Auswahl mit Gruppen und Vorschaubild), „Block hinzufügen“. Verschieben per Ziehen
+  **und** per Pfeilen (Daumen, Tastatur), Duplizieren, Ausblenden, Löschen.
+- **Mitte:** echter Shop mit dem Entwurf im `iframe` (vorhandener Vorschau-Mechanismus). Änderungen
+  gehen per `postMessage` in die Vorschau, die den Abschnitt neu lädt. Klick auf einen Abschnitt in
+  der Vorschau wählt ihn im Baum. Umschalter Desktop/Handy, Wahl der Seite (Startseite, Produkt …).
+- **Rechts:** Formular, **automatisch aus der Registry** erzeugt. Für einen neuen Abschnitt baut
+  niemand ein Formular.
+- Rückgängig/Wiederholen, Speichern = Entwurf (mit Konfliktprüfung `expected` wie heute),
+  Veröffentlichen wie bisher. Recht `shop:design`.
+- Auf dem Handy: Baum und Formular als Blätter übereinander, Vorschau über „Ansehen“.
+
+### 5. Claude (MCP)
+
+`wawisys_design_read` liefert Registry und Vorlagen, ein neues Werkzeug `wawisys_page_draft`
+ändert Vorlagen im Entwurf (gleiche Prüfung, gleiches Limit 30/h). Weiter kein Werkzeug zum
+Veröffentlichen (Entscheidung 37).
+
+## Von Figma zum Abschnitt
+
+Figma liefert Seitenlayouts. Daraus wird Code, nicht Laufzeit-Import:
+
+1. **Zerlegen:** Das Seitenlayout in Abschnitte schneiden (eine horizontale Zone = ein Abschnitt),
+   Wiederholungen darin als Blöcke. Was es schon gibt, wird als Einstellung ergänzt statt neu
+   gebaut (z. B. Banner mit „Burst“-Badge = Banner + Einstellung).
+2. **Tokens zuerst:** Farben, Schriften, Ecken, Schatten über den Import aus G5 ins Theme. Was dort
+   nicht hinpasst, wird ein neuer Token, kein Sonderfall im Abschnitt.
+3. **Abschnitt bauen:** Claude Code liest das Layout über den Figma-Connector (muss in claude.ai
+   freigeschaltet sein) oder aus Export/Screenshot, schreibt Registry-Eintrag + Renderer + Tests.
+4. **Prüfen:** Vorschau 360/1280 px ohne Überlauf, Lighthouse mobil ≥ 95, Barrierefreiheit 100,
+   Touch-Ziele ≥ 44 px; Review im Pull Request.
+5. **Benennen:** allgemein und deutsch im Editor, englisch als `type` im Code.
+
+## Abschnitte der ersten Liste
+
+Aus dem Seitenlayout eines Abo-Box-Shops abgeleitet; die Optik wird mit dessen Figma-Datei
+verfeinert.
+
+| Im Vorbild-Layout        | Abschnitt für alle         | Blöcke             |
+| ------------------------ | -------------------------- | ------------------ |
+| Marquee                  | Laufband                   | Text               |
+| Header                   | Kopfzeile (Gruppe)         | Menü, Symbole      |
+| Hero (Burst)             | Banner (+ Badge)           | –                  |
+| Press-Logos              | Logo-Leiste                | Logo               |
+| Adventskalender          | Aktionsbanner              | –                  |
+| Akkordeon                | Akkordeon                  | Eintrag            |
+| How it works             | Schritte                   | Schritt            |
+| Boxen                    | Boxen-Kacheln              | Box                |
+| Box-Slider               | Produkt-Slider             | –                  |
+| Product Showcase         | Produkt-Showcase           | Produkt            |
+| Community                | Bild mit Text              | –                  |
+| FAQ Felder               | FAQ                        | Frage              |
+| Wort-Wechsler            | Wort-Wechsler              | Wort               |
+| Newsletter               | Newsletter                 | –                  |
+| Testimonials             | Kundenstimmen              | Stimme             |
+
+## Was bewusst nicht kommt
+
+- Kein freies HTML/CSS und kein Liquid – nur Registry-Abschnitte (Entscheidung 37, G6 bleibt).
+- Kein Laufzeit-Import aus Figma, der Komponenten erzeugt: Komponenten sind geprüfter Code.
+- Keine Abschnitte in Kasse, Zahlung, Bestellstatus, Widerruf, Kundenportal (wie G6).
+- Keine Abschnitte aus Apps von Dritten (kommt mit dem App-Marktplatz, eigene Entscheidung).
+
+## Weitergabe an wawisys
+
+Alles entsteht so, dass es ohne Anpassung in `wawisys/wawisys` passt: keine Händlernamen im Code,
+deutsche Texte, Tests wie im Kern.

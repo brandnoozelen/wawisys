@@ -677,6 +677,51 @@ Schritt 1 ☑ (01.11., ENTSCHEIDUNGEN.md Punkt 85) · Schritt 2 ☑ (01.11., Pun
 Nicht geplant (Len, 01.11.): KI-Funktionen (Zusammenfassung, Antwortvorschläge, Übersetzung), Video-Bewertungen, SMS, Import von Amazon/AliExpress/Etsy, Medaillen und
 Netzwerk-Siegel, Instagram-UGC, TikTok-Shop, Fremddienste wie Klaviyo.
 
+## Phase W – Seiten-Baukasten (Section-Editor) (Len, 08.12.; [SEITEN-BAUKASTEN.md](SEITEN-BAUKASTEN.md))
+
+Shops aus frei anordenbaren Abschnitten mit Blöcken, Editor mit Live-Vorschau, Landingpages.
+Abschnitte sind geprüfter Code aus einer Registry und stehen allen Händlern zur Verfügung; das
+Design kommt als Seitenlayout aus Figma (ENTSCHEIDUNGEN 108). Entwurf, Vorschau, Versionen aus
+Phase G gelten weiter. Schätzung gesamt 15–19 Arbeitstage.
+
+### Sprint W1 – Registry, Seitenmodell, Darstellung (2 Tage)
+
+- ☐ Registry `@wawisys/db/sections`: `defineSection`, Feldtypen (text, textarea, richtext, image, product, products, category, link, select, range, toggle, color) mit Prüfung und Standardwerten
+- ☐ Seitenmodell `theme.templates.home` (Abschnitte mit Blöcken), Grenzen `TEMPLATE_LIMITS`, `resolveTemplate` wie `resolveTheme` (unbekannt fällt weg, fehlend → Standard)
+- ☐ Übergang: ohne `templates.home` wird die Startseite aus den alten Feldern abgeleitet – bestehende Shops unverändert
+- ☐ Die 5 Abschnitte (Banner, Vorteile, Kategorien, Neuheiten, Textblock) in der Registry; Storefront rendert über `SectionList` und `RENDERERS`, `data-section` an jedem Abschnitt
+- ☐ Tests: Registry ↔ Renderer vollständig, Prüfung aller Feldtypen, Übergang alt → neu
+  **Done:** Demo-Shop sieht vorher und nachher gleich aus; ein Theme mit `templates.home` (Banner zweimal, Textblock oben) wird so gerendert.
+
+### Sprint W2 – Editor (3–4 Tage)
+
+- ☐ Seite „Shop gestalten → Seiten“: Baum, Formular aus der Registry, Vorschau im `iframe` mit `postMessage`, Abschnitt in der Vorschau anklicken
+- ☐ Hinzufügen (Auswahl mit Gruppen), Ziehen und Pfeile, Duplizieren, Ausblenden, Löschen; Blöcke ebenso
+- ☐ Rückgängig/Wiederholen, Speichern als Entwurf mit Konfliktprüfung, Desktop/Handy-Umschalter
+- ☐ Alte Felder (Abschnitte, Banner-Texte, Vorteile, Textblock) aus „Shop gestalten“ wandern in den Editor
+  **Done:** Im Demo-Shop Banner duplizieren, Textblock nach oben ziehen, Vorschau zeigt es sofort; Veröffentlichen → live; Rolle Versand sieht die Seite nicht.
+
+### Sprint W3 – Auswahlfelder, Gruppen, Seitentypen, Landingpages (2–3 Tage)
+
+- ☐ Felder Produkt/Produkte/Kategorie mit Suche, Link mit Suche (Seiten, Kategorien, Produkte), Bild aus Medien mit Upload, Richtext
+- ☐ Kopf- und Fußbereich als Gruppen (Laufband, Kopfzeile, Fußzeile), Vorlagen Produkt und Kategorie
+- ☐ Landingpages: Spalte `content_pages.template` (Migration), Vorlagen `templates.pages`, Anlegen aus dem Editor
+  **Done:** Landingpage „Adventskalender“ mit drei Abschnitten angelegt, im Menü, nur nach Veröffentlichen sichtbar.
+
+### Sprint W4 – Abschnitte aus einem Shop-Layout (6–8 Tage)
+
+- ☐ Figma-Seitenlayout zerlegen (Liste in SEITEN-BAUKASTEN.md), fehlende Tokens über den G5-Import
+- ☐ Je Abschnitt: Registry, Renderer, Anker in `CSS_ANCHORS`, Tests; 360/1280 px ohne Überlauf
+- ☐ Startseite des Vorbild-Shops im Editor nachgebaut
+  **Done:** Startseite des Vorbild-Shops im Editor gebaut, Lighthouse mobil ≥ 95, Barrierefreiheit 100; derselbe Abschnitt in einem anderen Shop mit dessen Farben.
+
+### Sprint W5 – Claude, Doku, Weitergabe (1–2 Tage)
+
+- ☐ `wawisys_design_read` kennt Registry und Vorlagen, neues Werkzeug `wawisys_page_draft`; Leitfaden ergänzt
+- ☐ Hilfe im Admin, Anleitung „Neuen Abschnitt bauen“ für Entwickler
+- ☐ Pull Request an `wawisys/wawisys`
+  **Done:** Claude baut über MCP eine Landingpage im Entwurf, der Inhaber veröffentlicht im Admin.
+
 ## Phase P – Funktionen nach dem Wechsel (Phase 2 aus dem Konzept)
 
 ### Sprint P1 – Versandetiketten ☑ (Len, 26.10.; Plan freigegeben 03.11.)
@@ -710,4 +755,4 @@ Schritt 1 (01.11., ENTSCHEIDUNGEN.md Punkt 80): ein Code je Bestellung, zusätzl
 
 ### Danach
 
-DATEV-Export, E-Rechnung (ZUGFeRD/XRechnung), Section-Editor, Marktplätze.
+DATEV-Export, E-Rechnung (ZUGFeRD/XRechnung), Marktplätze. (Section-Editor → Phase W.)
