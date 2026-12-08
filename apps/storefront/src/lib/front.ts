@@ -33,6 +33,7 @@ import {
   type FontName,
 } from "@wawisys/db";
 import { db } from "./db";
+import { EDITOR_HEADER } from "./editor";
 import { getShop } from "./shop";
 
 /** Cookie der Entwurfs-Vorschau (Phase G) – je Shop, weil lokal alle Shops unter localhost liegen */
@@ -45,7 +46,9 @@ export const previewCookie = (shopId: string) => `wws_vorschau_${shopId.slice(0,
 export const getFront = cache(async (key: string) => {
   const shop = await getShop(key);
   if (!shop) return null;
-  const previewToken = (await cookies()).get(previewCookie(shop.shopId))?.value;
+  // Editor-Modus (Phase W): Token als Parameter (Proxy → Header), sonst das Cookie der Vorschau
+  const editorToken = (await headers()).get(EDITOR_HEADER);
+  const previewToken = editorToken ?? (await cookies()).get(previewCookie(shop.shopId))?.value;
   const data = await withTenant(db, shop.tenantId, async (tx) => {
     const front = await getShopFront(tx, shop.shopId);
     const [tenant] = await tx
@@ -75,6 +78,8 @@ export const getFront = cache(async (key: string) => {
     company: data.front.company,
     theme,
     preview: data.draft !== null,
+    /** Im Seiten-Editor des Admins eingebettet (gültiges Token als Parameter) */
+    editor: editorToken !== null && data.draft !== null,
     smallBusiness: data.smallBusiness,
     zones: data.zones,
     legal: data.legal,

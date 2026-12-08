@@ -4,7 +4,7 @@
  * weg, fehlende Werte bekommen den Standard. So zerlegt kein Update eine gespeicherte Seite.
  */
 
-import { resolveSettings, type SettingsOf } from "./fields.js";
+import { resolveSettings, type Fields, type ImageValue, type SettingsOf } from "./fields.js";
 import type { SectionDef } from "./registry.js";
 import { SECTION_TYPES, type SectionType } from "./types.js";
 
@@ -108,4 +108,23 @@ export function blocksOf<D extends SectionDef, K extends keyof D["blocks"] & str
   return instance.blocks
     .filter((b) => b.visible && b.type === type)
     .map((b) => ({ id: b.id, settings: b.settings as SettingsOf<D["blocks"][K]["settings"]> }));
+}
+
+const imagesIn = (fields: Fields, settings: Record<string, unknown>): ImageValue[] =>
+  Object.entries(fields)
+    .filter(([key, field]) => field.kind === "image" && settings[key])
+    .map(([key]) => settings[key] as ImageValue);
+
+/** Alle Bilder einer Vorlage (Abschnitte und Blöcke) – damit keines gelöscht wird, das noch gilt */
+export function templateImages(sections: SectionInstance[]): ImageValue[] {
+  return sections.flatMap((section) => {
+    const def: SectionDef = SECTION_TYPES[section.type];
+    return [
+      ...imagesIn(def.settings, section.settings),
+      ...section.blocks.flatMap((b) => {
+        const block = def.blocks[b.type];
+        return block ? imagesIn(block.settings, b.settings) : [];
+      }),
+    ];
+  });
 }

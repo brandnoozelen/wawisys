@@ -6,7 +6,7 @@
  * der Storefront.
  */
 import { legacyHome } from "./sections/legacy.js";
-import { resolveTemplate, type SectionInstance } from "./sections/template.js";
+import { resolveTemplate, templateImages, type SectionInstance } from "./sections/template.js";
 import { sanitizeCustomCss } from "./theme-css.js";
 import { THEME_LIMITS } from "./theme-limits.js";
 
@@ -335,6 +335,18 @@ export function resolveTheme(raw: unknown): ShopTheme {
 /** Abschnitte der Startseite: die gespeicherte Vorlage oder – solange es keine gibt – die alten Felder */
 export const homeSections = (theme: ShopTheme): SectionInstance[] =>
   theme.templates.home ?? legacyHome(theme);
+
+/**
+ * Alle Bilder eines Designs: Bannerbild der alten Felder und Bilder in Vorlagen. Bilder werden
+ * erst gelöscht, wenn kein Design (live, Entwurf, Version) sie mehr nutzt.
+ */
+export function themeImages(theme: ShopTheme): NonNullable<ShopTheme["heroImage"]>[] {
+  const all = [
+    ...(theme.heroImage ? [theme.heroImage] : []),
+    ...templateImages(theme.templates.home ?? []),
+  ];
+  return [...new Map(all.map((i) => [i.basePath, i])).values()];
+}
 
 const FONT_PATH = /^tenants\/[0-9a-f-]{36}\/fonts\/[a-z0-9-]{1,80}\.woff2$/;
 

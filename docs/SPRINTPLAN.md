@@ -691,15 +691,18 @@ Phase G gelten weiter. Schätzung gesamt 15–19 Arbeitstage.
 - ☑ Übergang: ohne `templates.home` wird die Startseite aus den alten Feldern abgeleitet – bestehende Shops unverändert
 - ☑ Die 5 Abschnitte (Banner, Vorteile, Kategorien, Neuheiten, Textblock) in der Registry; Storefront rendert über `SectionList` und `RENDERERS`, `data-section` an jedem Abschnitt
 - ☑ Tests: Prüfung aller Feldtypen, Vorlagen und Grenzen, Übergang alt → neu (`sections.test.ts`); Registry ↔ Renderer prüft der Typcheck (`RENDERERS` über `SectionType`)
-  **Done:** ☐ Demo-Shop sieht vorher und nachher gleich aus; ein Theme mit `templates.home` (Banner zweimal, Textblock oben) wird so gerendert. (Offen: lokal fehlt Node 24 für Seed und Shop.)
+  **Done:** ☑ lokal: Demo-Shop ohne Vorlage unverändert (Banner, Neuheiten); mit gespeicherter Vorlage Textblock oben, Banner zweimal (eines mit eigenem Knopf-Ziel), Neuheiten mit eigener Überschrift.
 
 ### Sprint W2 – Editor (3–4 Tage)
 
-- ☐ Seite „Shop gestalten → Seiten“: Baum, Formular aus der Registry, Vorschau im `iframe` mit `postMessage`, Abschnitt in der Vorschau anklicken
-- ☐ Hinzufügen (Auswahl mit Gruppen), Ziehen und Pfeile, Duplizieren, Ausblenden, Löschen; Blöcke ebenso
-- ☐ Rückgängig/Wiederholen, Speichern als Entwurf mit Konfliktprüfung, Desktop/Handy-Umschalter
-- ☐ Alte Felder (Abschnitte, Banner-Texte, Vorteile, Textblock) aus „Shop gestalten“ wandern in den Editor
-  **Done:** Im Demo-Shop Banner duplizieren, Textblock nach oben ziehen, Vorschau zeigt es sofort; Veröffentlichen → live; Rolle Versand sieht die Seite nicht.
+- ☑ Seite „Shop gestalten → Seiten gestalten“ (`/einstellungen/shop/seiten`): Baum, Formular aus der Registry, Vorschau im `iframe` mit `postMessage`, Abschnitt in der Vorschau anklicken (markiert ihn im Baum, Baum markiert ihn in der Vorschau)
+- ☑ Editor-Modus der Storefront: Vorschau-Token als Parameter `wws_editor` (kein Drittanbieter-Cookie im iframe), nur gültiges Token zeigt den Entwurf, einbetten nur der Admin (`frame-ancestors`, sonst `X-Frame-Options: SAMEORIGIN`), Links und Formulare im Rahmen ohne Wirkung; Öffnen legt bei Bedarf einen Entwurf an
+- ☑ Hinzufügen (Auswahl mit Gruppen), Ziehen (Rechner) und Pfeile, Duplizieren, Ausblenden, Löschen; Blöcke ebenso
+- ☑ Rückgängig/Wiederholen (Knöpfe und Strg/Cmd+Z, 50 Schritte), automatisches Speichern in den Entwurf mit Konfliktprüfung, Desktop/Handy-Umschalter, Veröffentlichen aus dem Editor
+- ☑ Bildfeld: vorhandene Bilder (Designs, Artikel – werden kopiert) oder Upload; gespeichert werden nur Bilder aus dem Theme-Ordner der Firma. Bilder in Vorlagen zählen beim Aufräumen als genutzt (`themeImages`)
+- ☑ Alte Felder (Abschnitte, Banner-Texte und -Bild, Vorteile, Textblock) aus „Shop gestalten“ entfernt, dort ein Verweis auf den Editor
+- ☐ Bekannt: Hochgeladene, dann wieder entfernte Bilder bleiben im Speicher, bis eine Medienverwaltung aufräumt (W3)
+  **Done:** ☐ (Abnahme im Browser) Im Demo-Shop Banner duplizieren, Textblock nach oben ziehen, Vorschau zeigt es sofort; Veröffentlichen → live; Rolle Versand sieht die Seite nicht. Lokal geprüft ohne Browser: Seite rendert, Shop zeigt den Entwurf nur mit gültigem Token, falsches Token und gefälschter Header zeigen live, `X-Frame-Options` nur ohne Editor-Parameter.
 
 ### Sprint W3 – Auswahlfelder, Gruppen, Seitentypen, Landingpages (2–3 Tage)
 
@@ -717,7 +720,7 @@ Phase G gelten weiter. Schätzung gesamt 15–19 Arbeitstage.
 
 ### Sprint W5 – Claude, Doku, Weitergabe (1–2 Tage)
 
-- ☐ `wawisys_design_read` kennt Registry und Vorlagen, neues Werkzeug `wawisys_page_draft`; Leitfaden ergänzt
+- ☐ `wawisys_design_read` kennt Registry und Vorlagen, neues Werkzeug `wawisys_page_draft`; Leitfaden ergänzt. Bis dahin wirken Claudes Änderungen an Banner-Texten, Vorteilen und Textblock nur bei Shops ohne gespeicherte Vorlage
 - ☐ Hilfe im Admin, Anleitung „Neuen Abschnitt bauen“ für Entwickler
 - ☐ Pull Request an `wawisys/wawisys`
   **Done:** Claude baut über MCP eine Landingpage im Entwurf, der Inhaber veröffentlicht im Admin.

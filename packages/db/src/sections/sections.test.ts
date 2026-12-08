@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_THEME, homeSections, resolveTheme } from "../theme.js";
+import { DEFAULT_THEME, homeSections, resolveTheme, themeImages } from "../theme.js";
 import {
   category,
   color,
@@ -175,5 +175,23 @@ describe("Übergang aus Phase G", () => {
     });
     expect(homeSections(t).map((s) => s.settings.title)).toEqual(["Neu"]);
     expect(resolveTheme(JSON.parse(JSON.stringify(t)))).toEqual(t);
+  });
+});
+
+describe("Bilder eines Designs", () => {
+  it("findet Bannerbild und Bilder in Vorlagen, ohne Doppelte", () => {
+    const other = { ...IMG, basePath: "t1/theme/zwei" };
+    const t = resolveTheme({
+      heroImage: IMG,
+      templates: {
+        home: [
+          { type: "hero", settings: { image: IMG } },
+          { type: "hero", settings: { image: other } },
+          { type: "text" },
+        ],
+      },
+    });
+    expect(themeImages(t).map((i) => i.basePath)).toEqual([IMG.basePath, other.basePath]);
+    expect(themeImages(DEFAULT_THEME)).toEqual([]);
   });
 });
