@@ -686,12 +686,12 @@ Phase G gelten weiter. Schätzung gesamt 15–19 Arbeitstage.
 
 ### Sprint W1 – Registry, Seitenmodell, Darstellung (2 Tage)
 
-- ☐ Registry `@wawisys/db/sections`: `defineSection`, Feldtypen (text, textarea, richtext, image, product, products, category, link, select, range, toggle, color) mit Prüfung und Standardwerten
-- ☐ Seitenmodell `theme.templates.home` (Abschnitte mit Blöcken), Grenzen `TEMPLATE_LIMITS`, `resolveTemplate` wie `resolveTheme` (unbekannt fällt weg, fehlend → Standard)
-- ☐ Übergang: ohne `templates.home` wird die Startseite aus den alten Feldern abgeleitet – bestehende Shops unverändert
-- ☐ Die 5 Abschnitte (Banner, Vorteile, Kategorien, Neuheiten, Textblock) in der Registry; Storefront rendert über `SectionList` und `RENDERERS`, `data-section` an jedem Abschnitt
-- ☐ Tests: Registry ↔ Renderer vollständig, Prüfung aller Feldtypen, Übergang alt → neu
-  **Done:** Demo-Shop sieht vorher und nachher gleich aus; ein Theme mit `templates.home` (Banner zweimal, Textblock oben) wird so gerendert.
+- ☑ Registry `@wawisys/db/sections`: `defineSection`, Feldtypen (text, textarea, richtext, image, product, products, category, link, select, range, toggle, color) mit Prüfung und Standardwerten
+- ☑ Seitenmodell `theme.templates.home` (Abschnitte mit Blöcken), Grenzen `TEMPLATE_LIMITS`, `resolveTemplate` wie `resolveTheme` (unbekannt fällt weg, fehlend → Standard)
+- ☑ Übergang: ohne `templates.home` wird die Startseite aus den alten Feldern abgeleitet – bestehende Shops unverändert
+- ☑ Die 5 Abschnitte (Banner, Vorteile, Kategorien, Neuheiten, Textblock) in der Registry; Storefront rendert über `SectionList` und `RENDERERS`, `data-section` an jedem Abschnitt
+- ☑ Tests: Prüfung aller Feldtypen, Vorlagen und Grenzen, Übergang alt → neu (`sections.test.ts`); Registry ↔ Renderer prüft der Typcheck (`RENDERERS` über `SectionType`)
+  **Done:** ☐ Demo-Shop sieht vorher und nachher gleich aus; ein Theme mit `templates.home` (Banner zweimal, Textblock oben) wird so gerendert. (Offen: lokal fehlt Node 24 für Seed und Shop.)
 
 ### Sprint W2 – Editor (3–4 Tage)
 

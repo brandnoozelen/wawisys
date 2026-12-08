@@ -24,6 +24,7 @@ import {
   CUSTOM_FONT,
   DEFAULT_ADVANCED,
   effectiveTheme,
+  homeSections,
   HEADING_WEIGHTS,
   TILE_ASPECTS,
   TRACKINGS,
@@ -134,10 +135,10 @@ export async function primaryRedirect(front: Front, key: string): Promise<string
  */
 export async function headerOverlay(front: Front): Promise<boolean> {
   const { theme } = front;
-  if (!theme.advanced.header.transparent || !theme.heroImage) return false;
+  if (!theme.advanced.header.transparent) return false;
   if (theme.homeLayout === "ruhig") return false;
-  const first = theme.sections.find((s) => s.visible);
-  if (first?.id !== "hero") return false;
+  const first = homeSections(theme).find((s) => s.visible);
+  if (first?.type !== "hero" || !first.settings.image) return false;
   return ((await headers()).get("x-shop-path") ?? "/").split("?")[0] === "/";
 }
 

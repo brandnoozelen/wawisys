@@ -1,13 +1,13 @@
 import Link from "next/link";
 import { Check } from "lucide-react";
 import type { StorefrontCategory, StorefrontProductCard } from "@wawisys/db";
-import type { HomeLayout, ShopTheme } from "@wawisys/db/theme";
+import type { HomeLayout } from "@wawisys/db/theme";
 import { Picture } from "@/components/picture";
 import { ProductGrid } from "@/components/product-card";
 
 /*
  * Abschnitte der Startseite (Phase G) außer dem Banner. Das Layout bestimmt, wie sie aussehen;
- * welche in welcher Reihenfolge erscheinen, bestimmt theme.sections (page.tsx).
+ * welche in welcher Reihenfolge erscheinen, bestimmt die Vorlage (sections/, Phase W).
  */
 
 export function Usps({ usps }: { usps: string[] }) {
@@ -48,11 +48,13 @@ const CATEGORY_GRID: Record<HomeLayout, { list: string; tile: string; sizes: str
 };
 
 export function Categories({
+  title,
   categories,
   layout,
   base,
   eager,
 }: {
+  title: string;
   categories: StorefrontCategory[];
   layout: HomeLayout;
   base: string;
@@ -63,9 +65,14 @@ export function Categories({
   const overlay = layout === "buehne";
   return (
     <section data-wws="kategorien" className="space-y-4">
-      <h2 data-wws="abschnitt-titel" className="font-display text-2xl font-semibold tracking-tight">
-        Kategorien
-      </h2>
+      {title ? (
+        <h2
+          data-wws="abschnitt-titel"
+          className="font-display text-2xl font-semibold tracking-tight"
+        >
+          {title}
+        </h2>
+      ) : null}
       <ul className={`grid ${grid.list}`}>
         {categories.map((c, i) => (
           <li key={c.id}>
@@ -111,11 +118,13 @@ const PRODUCT_GRID: Record<HomeLayout, string> = {
 };
 
 export function Latest({
+  title,
   products,
   layout,
   base,
   eager,
 }: {
+  title: string;
   products: StorefrontProductCard[];
   layout: HomeLayout;
   base: string;
@@ -128,7 +137,7 @@ export function Latest({
           data-wws="abschnitt-titel"
           className="font-display text-2xl font-semibold tracking-tight"
         >
-          Neu eingetroffen
+          {title}
         </h2>
         <Link href={`${base}/alle`} className="text-sm font-medium text-brand hover:underline">
           Alle Artikel
@@ -149,7 +158,7 @@ export function TextBlock({
   block,
   layout,
 }: {
-  block: ShopTheme["textBlock"];
+  block: { title: string; text: string };
   layout: HomeLayout;
 }) {
   return (

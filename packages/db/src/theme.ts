@@ -5,7 +5,10 @@
  * Punkt 37). Ohne Abhängigkeiten, läuft im Admin-Formular (Browser), in Server-Aktionen und in
  * der Storefront.
  */
+import { legacyHome } from "./sections/legacy.js";
+import { resolveTemplate, type SectionInstance } from "./sections/template.js";
 import { sanitizeCustomCss } from "./theme-css.js";
+import { THEME_LIMITS } from "./theme-limits.js";
 
 /** Schriftpaare: Überschrift + Text. Die Storefront lädt alle per next/font, der Browser nur die genutzten. */
 export const FONT_PAIRS = {
@@ -222,6 +225,11 @@ export interface ShopTheme {
   textBlock: { title: string; text: string };
   /** Theme v3, nur in Shop und Team (Sprint G4) */
   advanced: AdvancedTheme;
+  /**
+   * Vorlagen aus Abschnitten (Phase W). home null = aus den Feldern oben abgeleitet (Übergang,
+   * homeSections); einmal gespeichert gilt nur noch die Vorlage.
+   */
+  templates: { home: SectionInstance[] | null };
 }
 
 export const DEFAULT_SECTIONS: ShopTheme["sections"] = [
@@ -248,18 +256,11 @@ export const DEFAULT_THEME: ShopTheme = {
   usps: [],
   textBlock: { title: "", text: "" },
   advanced: DEFAULT_ADVANCED,
+  templates: { home: null },
 };
 
-/** Grenzen der Texte – Admin-Formular, Claude und resolveTheme nutzen dieselben */
-export const THEME_LIMITS = {
-  heroTitle: 80,
-  heroText: 200,
-  heroCta: 30,
-  usp: 40,
-  usps: 3,
-  textTitle: 60,
-  textBody: 600,
-} as const;
+/** Grenzen der Texte: theme-limits.ts */
+export { THEME_LIMITS };
 
 const HEX = /^#[0-9a-f]{6}$/i;
 
@@ -325,8 +326,15 @@ export function resolveTheme(raw: unknown): ShopTheme {
       text: str(text.text, "", THEME_LIMITS.textBody),
     },
     advanced: resolveAdvanced(t.advanced),
+    templates: {
+      home: resolveTemplate((t.templates as { home?: unknown } | null | undefined)?.home),
+    },
   };
 }
+
+/** Abschnitte der Startseite: die gespeicherte Vorlage oder – solange es keine gibt – die alten Felder */
+export const homeSections = (theme: ShopTheme): SectionInstance[] =>
+  theme.templates.home ?? legacyHome(theme);
 
 const FONT_PATH = /^tenants\/[0-9a-f-]{36}\/fonts\/[a-z0-9-]{1,80}\.woff2$/;
 
@@ -565,6 +573,7 @@ const FIELD_LABELS: Record<keyof ShopTheme, string> = {
   usps: "Vorteile",
   textBlock: "Textblock",
   advanced: "Erweiterte Gestaltung",
+  templates: "Seiten",
 };
 
 /** Was unterscheidet zwei Designs? Bezeichnungen für den Vergleich Live/Entwurf */

@@ -21,14 +21,14 @@ Entschieden (Len, 08.12.):
 
 ## Begriffe
 
-| Begriff       | Bedeutung                                                                                                         |
-| ------------- | ----------------------------------------------------------------------------------------------------------------- |
-| Abschnitt     | Ein Baustein der Seite, z. B. Banner, Boxen-Kacheln, FAQ. Code (React) + Beschreibung seiner Einstellungen        |
-| Block         | Wiederholbares Element in einem Abschnitt, z. B. eine Box, eine Frage, ein Logo                                   |
-| Einstellung   | Ein Feld eines Abschnitts oder Blocks (Text, Bild, Produkt, Link, Auswahl, Regler …)                              |
-| Vorlage       | Die Abschnittsliste eines Seitentyps: Startseite, Produkt, Kategorie, Landingpage                                 |
-| Gruppe        | Abschnitte, die auf allen Seiten stehen: Kopfbereich (Laufband, Kopfzeile), Fußbereich                           |
-| Registry      | Die Liste aller Abschnitte im Code; nur was dort steht, kann im Editor gewählt und im Shop gezeigt werden          |
+| Begriff     | Bedeutung                                                                                                  |
+| ----------- | ---------------------------------------------------------------------------------------------------------- |
+| Abschnitt   | Ein Baustein der Seite, z. B. Banner, Boxen-Kacheln, FAQ. Code (React) + Beschreibung seiner Einstellungen |
+| Block       | Wiederholbares Element in einem Abschnitt, z. B. eine Box, eine Frage, ein Logo                            |
+| Einstellung | Ein Feld eines Abschnitts oder Blocks (Text, Bild, Produkt, Link, Auswahl, Regler …)                       |
+| Vorlage     | Die Abschnittsliste eines Seitentyps: Startseite, Produkt, Kategorie, Landingpage                          |
+| Gruppe      | Abschnitte, die auf allen Seiten stehen: Kopfbereich (Laufband, Kopfzeile), Fußbereich                     |
+| Registry    | Die Liste aller Abschnitte im Code; nur was dort steht, kann im Editor gewählt und im Shop gezeigt werden  |
 
 ## Bausteine
 
@@ -159,23 +159,23 @@ Figma liefert Seitenlayouts. Daraus wird Code, nicht Laufzeit-Import:
 Aus dem Seitenlayout eines Abo-Box-Shops abgeleitet; die Optik wird mit dessen Figma-Datei
 verfeinert.
 
-| Im Vorbild-Layout        | Abschnitt für alle         | Blöcke             |
-| ------------------------ | -------------------------- | ------------------ |
-| Marquee                  | Laufband                   | Text               |
-| Header                   | Kopfzeile (Gruppe)         | Menü, Symbole      |
-| Hero (Burst)             | Banner (+ Badge)           | –                  |
-| Press-Logos              | Logo-Leiste                | Logo               |
-| Adventskalender          | Aktionsbanner              | –                  |
-| Akkordeon                | Akkordeon                  | Eintrag            |
-| How it works             | Schritte                   | Schritt            |
-| Boxen                    | Boxen-Kacheln              | Box                |
-| Box-Slider               | Produkt-Slider             | –                  |
-| Product Showcase         | Produkt-Showcase           | Produkt            |
-| Community                | Bild mit Text              | –                  |
-| FAQ Felder               | FAQ                        | Frage              |
-| Wort-Wechsler            | Wort-Wechsler              | Wort               |
-| Newsletter               | Newsletter                 | –                  |
-| Testimonials             | Kundenstimmen              | Stimme             |
+| Im Vorbild-Layout | Abschnitt für alle | Blöcke        |
+| ----------------- | ------------------ | ------------- |
+| Marquee           | Laufband           | Text          |
+| Header            | Kopfzeile (Gruppe) | Menü, Symbole |
+| Hero (Burst)      | Banner (+ Badge)   | –             |
+| Press-Logos       | Logo-Leiste        | Logo          |
+| Adventskalender   | Aktionsbanner      | –             |
+| Akkordeon         | Akkordeon          | Eintrag       |
+| How it works      | Schritte           | Schritt       |
+| Boxen             | Boxen-Kacheln      | Box           |
+| Box-Slider        | Produkt-Slider     | –             |
+| Product Showcase  | Produkt-Showcase   | Produkt       |
+| Community         | Bild mit Text      | –             |
+| FAQ Felder        | FAQ                | Frage         |
+| Wort-Wechsler     | Wort-Wechsler      | Wort          |
+| Newsletter        | Newsletter         | –             |
+| Testimonials      | Kundenstimmen      | Stimme        |
 
 ## Was bewusst nicht kommt
 
