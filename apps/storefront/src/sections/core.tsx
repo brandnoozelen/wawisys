@@ -77,6 +77,7 @@ export const renderLatest: Renderer<"latest"> = async (
   return (
     <Latest
       title={s.title}
+      link={{ href: `${base}/alle`, label: "Alle Artikel" }}
       products={products}
       layout={front.theme.homeLayout}
       base={base}
@@ -85,8 +86,8 @@ export const renderLatest: Renderer<"latest"> = async (
   );
 };
 
-export const renderText: Renderer<"text"> = async (section, { front }) => {
+export const renderText: Renderer<"text"> = async (section, { front, base }) => {
   const s = settingsOf(textSection, section);
   if (s.text.trim() === "") return null;
-  return <TextBlock block={s} layout={front.theme.homeLayout} />;
+  return <TextBlock block={s} layout={front.theme.homeLayout} base={base} />;
 };

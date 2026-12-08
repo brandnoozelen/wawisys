@@ -3,20 +3,17 @@
 import { ArrowLeft } from "lucide-react";
 import { SECTION_TYPES, type SectionDef, type SectionInstance } from "@wawisys/db/sections";
 import { FieldInput } from "./field-input";
-import type { PickableImage } from "./image-input";
 
 /** Einstellungen des gewählten Abschnitts oder Blocks – das Formular kommt aus der Registry */
 export function SettingsPanel({
   section,
   blockId,
-  images,
   onSection,
   onBlock,
   onClose,
 }: {
   section: SectionInstance;
   blockId: string | undefined;
-  images: PickableImage[];
   onSection: (key: string, value: unknown) => void;
   onBlock: (blockId: string, key: string, value: unknown) => void;
   onClose: () => void;
@@ -56,7 +53,6 @@ export function SettingsPanel({
             id={`f-${section.id}-${block?.id ?? "s"}-${key}`}
             field={field}
             value={settings[key]}
-            images={images}
             onChange={(value) => (block ? onBlock(block.id, key, value) : onSection(key, value))}
           />
         ))

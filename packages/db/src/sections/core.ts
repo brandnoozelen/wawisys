@@ -4,7 +4,7 @@
  */
 
 import { THEME_LIMITS } from "../theme-limits.js";
-import { image, link, range, text, textarea } from "./fields.js";
+import { image, link, range, richtext, text, textarea } from "./fields.js";
 import { defineBlock, defineSection } from "./registry.js";
 
 export const heroSection = defineSection({
@@ -74,15 +74,23 @@ export const latestSection = defineSection({
   },
 });
 
+/** Textblock: länger als der alte Textblock (600), seit er Absätze und Listen kann */
+export const TEXT_SECTION_MAX = 5000;
+
 export const textSection = defineSection({
   type: "text",
   label: "Textblock",
   group: "inhalt",
-  description: "Überschrift und freier Text (kein HTML).",
+  description:
+    "Überschrift und Text mit Zwischenüberschriften, Listen, fett und Links (kein HTML).",
   wide: false,
   media: false,
   settings: {
     title: text({ label: "Überschrift", max: THEME_LIMITS.textTitle }),
-    text: textarea({ label: "Text", max: THEME_LIMITS.textBody }),
+    text: richtext({
+      label: "Text",
+      max: TEXT_SECTION_MAX,
+      help: "**fett**, [Linktext](/seite/…), „- “ für Listen, „## “ für Zwischenüberschriften",
+    }),
   },
 });

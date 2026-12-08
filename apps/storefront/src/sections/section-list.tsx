@@ -1,6 +1,7 @@
 import { SECTION_TYPES, type SectionInstance, type SectionType } from "@wawisys/db/sections";
 import type { Front } from "@/lib/front";
 import { renderCategories, renderHero, renderLatest, renderText, renderUsps } from "./core";
+import { renderProductGrid } from "./products";
 import type { Renderer, SectionContext } from "./types";
 
 /**
@@ -13,6 +14,7 @@ const RENDERERS: { [K in SectionType]: Renderer<K> } = {
   categories: renderCategories,
   latest: renderLatest,
   text: renderText,
+  "product-grid": renderProductGrid,
 };
 
 const render = (section: SectionInstance, ctx: SectionContext) =>

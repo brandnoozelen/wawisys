@@ -195,3 +195,25 @@ describe("Bilder eines Designs", () => {
     expect(themeImages(DEFAULT_THEME)).toEqual([]);
   });
 });
+
+describe("Artikel-Auswahl", () => {
+  it("Quelle, Kategorie und Artikel werden geprüft", () => {
+    const [grid] = resolveTemplate([
+      {
+        type: "product-grid",
+        settings: { source: "auswahl", products: [UUID, "kein-uuid"], count: 99, category: "x" },
+      },
+    ])!;
+    expect(grid!.settings).toMatchObject({
+      source: "auswahl",
+      products: [UUID],
+      count: 24,
+      category: null,
+      showLink: true,
+    });
+    expect(
+      resolveTemplate([{ type: "product-grid", settings: { source: "alles" } }])![0]!.settings
+        .source,
+    ).toBe("neu");
+  });
+});

@@ -17,7 +17,7 @@ import {
 } from "@/lib/page-editor";
 import { publishDraftAction } from "../actions";
 import { savePageAction, startEditorAction } from "./actions";
-import type { PickableImage } from "./image-input";
+import { EditorDataProvider, type EditorData } from "./editor-data";
 import { PreviewFrame } from "./preview-frame";
 import { SectionTree } from "./section-tree";
 import { SettingsPanel } from "./settings-panel";
@@ -39,13 +39,7 @@ const STATUS_TEXT: Record<Status, string> = {
  * Seiten-Editor (Phase W): links Aufbau, Mitte Vorschau, rechts Einstellungen. Jede Änderung geht
  * nach kurzer Pause in den Entwurf (mit Konfliktprüfung), danach lädt die Vorschau neu.
  */
-export function PageEditor({
-  initial,
-  images,
-}: {
-  initial: SectionInstance[];
-  images: PickableImage[];
-}) {
+export function PageEditor({ initial, data }: { initial: SectionInstance[]; data: EditorData }) {
   const [history, setHistory] = useState<History>({ past: [], present: initial, future: [] });
   const [selection, setSelection] = useState<Selection>(null);
   const [url, setUrl] = useState<string | null>(null);
@@ -138,93 +132,94 @@ export function PageEditor({
   const busy = status === "ungespeichert" || status === "speichert";
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center gap-2">
-        <h1 className="mr-auto font-display text-2xl font-semibold">Seiten gestalten</h1>
-        <p className="w-full text-sm text-muted sm:order-first sm:w-auto" role="status">
-          {STATUS_TEXT[status]}
-        </p>
-        <Button
-          variant="ghost"
-          aria-label="Rückgängig"
-          disabled={history.past.length === 0}
-          onClick={() => setHistory(undo)}
-        >
-          <Undo2 aria-hidden className="size-4" />
-        </Button>
-        <Button
-          variant="ghost"
-          aria-label="Wiederholen"
-          disabled={history.future.length === 0}
-          onClick={() => setHistory(redo)}
-        >
-          <Redo2 aria-hidden className="size-4" />
-        </Button>
-        <Link href="/einstellungen/shop" className={buttonClass("secondary")}>
-          Design
-        </Link>
-        <form action={publishDraftAction}>
-          <input type="hidden" name="draftStamp" value={stamp} />
-          <Button type="submit" disabled={busy || !stamp || conflict}>
-            Veröffentlichen
-          </Button>
-        </form>
-      </div>
-      {error ? <Alert tone="danger">{error}</Alert> : null}
-      <div className="flex gap-1 lg:hidden" role="group" aria-label="Ansicht">
-        {(["aufbau", "vorschau"] as const).map((v) => (
+    <EditorDataProvider value={data}>
+      <div className="space-y-4">
+        <div className="flex flex-wrap items-center gap-2">
+          <h1 className="mr-auto font-display text-2xl font-semibold">Seiten gestalten</h1>
+          <p className="w-full text-sm text-muted sm:order-first sm:w-auto" role="status">
+            {STATUS_TEXT[status]}
+          </p>
           <Button
-            key={v}
-            variant={view === v ? "secondary" : "ghost"}
-            aria-pressed={view === v}
-            onClick={() => setView(v)}
+            variant="ghost"
+            aria-label="Rückgängig"
+            disabled={history.past.length === 0}
+            onClick={() => setHistory(undo)}
           >
-            {v === "aufbau" ? "Aufbau" : "Vorschau"}
+            <Undo2 aria-hidden className="size-4" />
           </Button>
-        ))}
-      </div>
-      <div className="grid gap-4 lg:grid-cols-[18rem_minmax(0,1fr)_20rem]">
-        <div
-          className={`${view === "aufbau" ? "" : "hidden"} lg:block ${selected ? "max-lg:hidden" : ""}`}
-        >
-          <SectionTree
-            sections={sections}
-            selection={selection}
-            onSelect={setSelection}
-            change={change}
-          />
+          <Button
+            variant="ghost"
+            aria-label="Wiederholen"
+            disabled={history.future.length === 0}
+            onClick={() => setHistory(redo)}
+          >
+            <Redo2 aria-hidden className="size-4" />
+          </Button>
+          <Link href="/einstellungen/shop" className={buttonClass("secondary")}>
+            Design
+          </Link>
+          <form action={publishDraftAction}>
+            <input type="hidden" name="draftStamp" value={stamp} />
+            <Button type="submit" disabled={busy || !stamp || conflict}>
+              Veröffentlichen
+            </Button>
+          </form>
         </div>
-        <div className={`${view === "vorschau" ? "" : "hidden"} lg:block`}>
-          {url ? (
-            <PreviewFrame
-              url={url}
-              refreshKey={refreshKey}
-              highlight={selection?.section ?? null}
-              onSelect={onFrameSelect}
+        {error ? <Alert tone="danger">{error}</Alert> : null}
+        <div className="flex gap-1 lg:hidden" role="group" aria-label="Ansicht">
+          {(["aufbau", "vorschau"] as const).map((v) => (
+            <Button
+              key={v}
+              variant={view === v ? "secondary" : "ghost"}
+              aria-pressed={view === v}
+              onClick={() => setView(v)}
+            >
+              {v === "aufbau" ? "Aufbau" : "Vorschau"}
+            </Button>
+          ))}
+        </div>
+        <div className="grid gap-4 lg:grid-cols-[18rem_minmax(0,1fr)_20rem]">
+          <div
+            className={`${view === "aufbau" ? "" : "hidden"} lg:block ${selected ? "max-lg:hidden" : ""}`}
+          >
+            <SectionTree
+              sections={sections}
+              selection={selection}
+              onSelect={setSelection}
+              change={change}
             />
-          ) : null}
-        </div>
-        <div className={`${view === "aufbau" && selected ? "" : "hidden"} lg:block`}>
-          {selected ? (
-            <SettingsPanel
-              section={selected}
-              blockId={selection?.block}
-              images={images}
-              onSection={(key, value) =>
-                change((s) => setSectionSetting(s, selected.id, key, value))
-              }
-              onBlock={(blockId, key, value) =>
-                change((s) => setBlockSetting(s, selected.id, blockId, key, value))
-              }
-              onClose={() => setSelection(null)}
-            />
-          ) : (
-            <p className="text-sm text-muted">
-              Abschnitt im Aufbau oder in der Vorschau anklicken.
-            </p>
-          )}
+          </div>
+          <div className={`${view === "vorschau" ? "" : "hidden"} lg:block`}>
+            {url ? (
+              <PreviewFrame
+                url={url}
+                refreshKey={refreshKey}
+                highlight={selection?.section ?? null}
+                onSelect={onFrameSelect}
+              />
+            ) : null}
+          </div>
+          <div className={`${view === "aufbau" && selected ? "" : "hidden"} lg:block`}>
+            {selected ? (
+              <SettingsPanel
+                section={selected}
+                blockId={selection?.block}
+                onSection={(key, value) =>
+                  change((s) => setSectionSetting(s, selected.id, key, value))
+                }
+                onBlock={(blockId, key, value) =>
+                  change((s) => setBlockSetting(s, selected.id, blockId, key, value))
+                }
+                onClose={() => setSelection(null)}
+              />
+            ) : (
+              <p className="text-sm text-muted">
+                Abschnitt im Aufbau oder in der Vorschau anklicken.
+              </p>
+            )}
+          </div>
         </div>
       </div>
-    </div>
+    </EditorDataProvider>
   );
 }

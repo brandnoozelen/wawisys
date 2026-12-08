@@ -3,7 +3,10 @@
 import type { Field as FieldDef } from "@wawisys/db/sections";
 import { Field, Input, Textarea } from "@wawisys/ui";
 import { COLOR_START } from "@/lib/page-editor";
-import { ImageInput, type PickableImage } from "./image-input";
+import { useEditorData } from "./editor-data";
+import { ImageInput } from "./image-input";
+import { LinkInput } from "./link-input";
+import { ProductsInput } from "./products-input";
 
 const SELECT =
   "block w-full min-h-11 rounded-control border border-border bg-surface px-3 text-base sm:text-sm";
@@ -13,28 +16,31 @@ export function FieldInput({
   id,
   field,
   value,
-  images,
   onChange,
 }: {
   id: string;
   field: FieldDef;
   value: unknown;
-  images: PickableImage[];
   onChange: (value: unknown) => void;
 }) {
+  const { images, categories } = useEditorData();
   const common = { label: field.label, htmlFor: id, hint: field.help };
   switch (field.kind) {
     case "text":
-    case "link":
       return (
         <Field {...common}>
           <Input
             id={id}
             value={String(value ?? "")}
-            maxLength={field.kind === "text" ? field.max : 500}
-            placeholder={field.kind === "link" ? "/seite/… oder https://…" : undefined}
+            maxLength={field.max}
             onChange={(e) => onChange(e.target.value)}
           />
+        </Field>
+      );
+    case "link":
+      return (
+        <Field {...common}>
+          <LinkInput id={id} value={String(value ?? "")} onChange={onChange} />
         </Field>
       );
     case "textarea":
@@ -132,14 +138,43 @@ export function FieldInput({
       return (
         <ImageInput id={id} label={field.label} value={value} images={images} onChange={onChange} />
       );
-    case "product":
-    case "products":
     case "category":
-      // Auswahl mit Suche folgt in Sprint W3
       return (
         <Field {...common}>
-          <p className="text-sm text-muted">Auswahl folgt in Kürze.</p>
+          <select
+            id={id}
+            className={SELECT}
+            value={typeof value === "string" ? value : ""}
+            onChange={(e) => onChange(e.target.value || null)}
+          >
+            <option value="">Keine gewählt</option>
+            {categories.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.name}
+              </option>
+            ))}
+          </select>
         </Field>
+      );
+    case "product":
+    case "products":
+      return (
+        <ProductsInput
+          id={id}
+          label={field.label}
+          hint={field.help}
+          max={field.kind === "products" ? field.max : 1}
+          value={
+            field.kind === "products"
+              ? Array.isArray(value)
+                ? (value as string[])
+                : []
+              : typeof value === "string"
+                ? [value]
+                : []
+          }
+          onChange={(ids) => onChange(field.kind === "products" ? ids : (ids[0] ?? null))}
+        />
       );
   }
 }

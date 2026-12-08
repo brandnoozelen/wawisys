@@ -7,6 +7,7 @@ import {
   DesignError,
   DraftConflictError,
   getDesign,
+  pickProducts,
   saveDraft,
   withTenant,
 } from "@wawisys/db";
@@ -111,4 +112,20 @@ export async function pickSectionImageAction(id: unknown): Promise<Result<{ imag
   if (!design) return { ok: false, error: "Kein Shop gefunden." };
   const image = await pickHeroImage(tenant.tenantId, design.shopId, parsed.data);
   return image ? { ok: true, image } : { ok: false, error: "Unbekanntes Bild." };
+}
+
+const findSchema = z.union([
+  z.object({ q: z.string().max(100) }),
+  z.object({ ids: z.array(z.uuid()).max(50) }),
+]);
+
+/** Artikel für Auswahl- und Linkfelder: Suche im Titel oder Namen gewählter IDs */
+export async function findProductsAction(
+  query: unknown,
+): Promise<Result<{ products: { id: string; title: string; slug: string; active: boolean }[] }>> {
+  const { tenant } = await requirePermission("shop:design");
+  const parsed = findSchema.safeParse(query);
+  if (!parsed.success) return { ok: false, error: "Ungültige Suche." };
+  const products = await withTenant(db, tenant.tenantId, (tx) => pickProducts(tx, parsed.data));
+  return { ok: true, products };
 }
