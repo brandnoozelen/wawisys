@@ -217,3 +217,21 @@ describe("Artikel-Auswahl", () => {
     ).toBe("neu");
   });
 });
+
+describe("Landingpages", () => {
+  const PAGE = "6f1c2a8e-6a4f-4f53-9d1e-2b8f1c3d4e5f";
+  it("Vorlagen nur unter der ID einer Seite; Bilder zählen mit", () => {
+    const t = resolveTheme({
+      templates: {
+        pages: {
+          [PAGE]: [{ type: "hero", settings: { image: IMG } }],
+          "keine-id": [{ type: "text" }],
+          [UUID]: "kaputt",
+        },
+      },
+    });
+    expect(Object.keys(t.templates.pages)).toEqual([PAGE]);
+    expect(themeImages(t).map((i) => i.basePath)).toEqual([IMG.basePath]);
+    expect(resolveTheme({}).templates.pages).toEqual({});
+  });
+});

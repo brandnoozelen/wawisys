@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { Redo2, Undo2 } from "lucide-react";
 import type { SectionInstance } from "@wawisys/db/sections";
@@ -16,7 +16,7 @@ import {
   type Selection,
 } from "@/lib/page-editor";
 import { publishDraftAction } from "../actions";
-import { savePageAction, startEditorAction } from "./actions";
+import { revertPageAction, savePageAction, startEditorAction } from "./actions";
 import { EditorDataProvider, type EditorData } from "./editor-data";
 import { PreviewFrame } from "./preview-frame";
 import { SectionTree } from "./section-tree";
@@ -39,7 +39,25 @@ const STATUS_TEXT: Record<Status, string> = {
  * Seiten-Editor (Phase W): links Aufbau, Mitte Vorschau, rechts Einstellungen. Jede Änderung geht
  * nach kurzer Pause in den Entwurf (mit Konfliktprüfung), danach lädt die Vorschau neu.
  */
-export function PageEditor({ initial, data }: { initial: SectionInstance[]; data: EditorData }) {
+/** Gewählte Landingpage; null = Startseite */
+export interface EditorTarget {
+  id: string;
+  title: string;
+  slug: string;
+  draft: boolean;
+}
+
+export function PageEditor({
+  target,
+  initial,
+  picker,
+  data,
+}: {
+  target: EditorTarget | null;
+  initial: SectionInstance[];
+  picker: ReactNode;
+  data: EditorData;
+}) {
   const [history, setHistory] = useState<History>({ past: [], present: initial, future: [] });
   const [selection, setSelection] = useState<Selection>(null);
   const [url, setUrl] = useState<string | null>(null);
@@ -60,6 +78,7 @@ export function PageEditor({ initial, data }: { initial: SectionInstance[]; data
   const stampRef = useRef("");
   const sections = history.present;
 
+  const targetId = target?.id ?? "home";
   const save = useCallback(async () => {
     if (blocked.current || !ready.current) return;
     if (saving.current) return void (again.current = true);
@@ -69,7 +88,11 @@ export function PageEditor({ initial, data }: { initial: SectionInstance[]; data
     for (;;) {
       again.current = false;
       const sending = latest.current;
-      const r = await savePageAction({ home: sending, stamp: stampRef.current });
+      const r = await savePageAction({
+        target: targetId,
+        sections: sending,
+        stamp: stampRef.current,
+      });
       if (!r.ok) {
         saving.current = false;
         blocked.current = Boolean(r.conflict);
@@ -87,7 +110,7 @@ export function PageEditor({ initial, data }: { initial: SectionInstance[]; data
     }
     saving.current = false;
     setStatus("gespeichert");
-  }, []);
+  }, [targetId]);
 
   useEffect(() => {
     void startEditorAction().then((r) => {
@@ -95,12 +118,12 @@ export function PageEditor({ initial, data }: { initial: SectionInstance[]; data
       stampRef.current = r.stamp;
       ready.current = true;
       setStamp(r.stamp);
-      setUrl(r.url);
+      setUrl(`${r.base}${target ? `/seite/${target.slug}` : ""}?wws_editor=${r.token}`);
       setStatus("bereit");
       // Änderungen, die vor dem Laden gemacht wurden
       if (latest.current !== savedRef.current) void save();
     });
-  }, [save]);
+  }, [save, target]);
 
   useEffect(() => {
     latest.current = sections;
@@ -165,6 +188,17 @@ export function PageEditor({ initial, data }: { initial: SectionInstance[]; data
             </Button>
           </form>
         </div>
+        {picker}
+        {target?.draft ? (
+          <Alert tone="info">
+            Die Seite „{target.title}“ ist noch ein Entwurf – Besucher sehen sie erst, wenn du sie
+            unter{" "}
+            <Link href={`/inhalte/${target.id}`} className="underline">
+              Inhalte
+            </Link>{" "}
+            veröffentlichst und das Design veröffentlicht ist.
+          </Alert>
+        ) : null}
         {error ? <Alert tone="danger">{error}</Alert> : null}
         <div className="flex gap-1 lg:hidden" role="group" aria-label="Ansicht">
           {(["aufbau", "vorschau"] as const).map((v) => (
@@ -183,6 +217,7 @@ export function PageEditor({ initial, data }: { initial: SectionInstance[]; data
             className={`${view === "aufbau" ? "" : "hidden"} lg:block ${selected ? "max-lg:hidden" : ""}`}
           >
             <SectionTree
+              title={target?.title ?? "Startseite"}
               sections={sections}
               selection={selection}
               onSelect={setSelection}
@@ -213,9 +248,18 @@ export function PageEditor({ initial, data }: { initial: SectionInstance[]; data
                 onClose={() => setSelection(null)}
               />
             ) : (
-              <p className="text-sm text-muted">
-                Abschnitt im Aufbau oder in der Vorschau anklicken.
-              </p>
+              <div className="space-y-4">
+                <p className="text-sm text-muted">
+                  Abschnitt im Aufbau oder in der Vorschau anklicken.
+                </p>
+                {target ? (
+                  <form action={revertPageAction.bind(null, target.id)}>
+                    <Button type="submit" variant="ghost" disabled={busy}>
+                      Wieder als Textseite zeigen
+                    </Button>
+                  </form>
+                ) : null}
+              </div>
             )}
           </div>
         </div>

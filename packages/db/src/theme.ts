@@ -229,7 +229,11 @@ export interface ShopTheme {
    * Vorlagen aus Abschnitten (Phase W). home null = aus den Feldern oben abgeleitet (Übergang,
    * homeSections); einmal gespeichert gilt nur noch die Vorlage.
    */
-  templates: { home: SectionInstance[] | null };
+  templates: {
+    home: SectionInstance[] | null;
+    /** Landingpages (W3): Vorlage je Inhaltsseite (Schlüssel = ID der Seite) */
+    pages: Record<string, SectionInstance[]>;
+  };
 }
 
 export const DEFAULT_SECTIONS: ShopTheme["sections"] = [
@@ -256,7 +260,7 @@ export const DEFAULT_THEME: ShopTheme = {
   usps: [],
   textBlock: { title: "", text: "" },
   advanced: DEFAULT_ADVANCED,
-  templates: { home: null },
+  templates: { home: null, pages: {} },
 };
 
 /** Grenzen der Texte: theme-limits.ts */
@@ -328,8 +332,24 @@ export function resolveTheme(raw: unknown): ShopTheme {
     advanced: resolveAdvanced(t.advanced),
     templates: {
       home: resolveTemplate((t.templates as { home?: unknown } | null | undefined)?.home),
+      pages: resolvePageTemplates((t.templates as { pages?: unknown } | null | undefined)?.pages),
     },
   };
+}
+
+/** Höchstzahl Landingpages mit eigener Vorlage */
+export const MAX_PAGE_TEMPLATES = 30;
+const PAGE_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+
+function resolvePageTemplates(raw: unknown): ShopTheme["templates"]["pages"] {
+  const out: ShopTheme["templates"]["pages"] = {};
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return out;
+  for (const [id, value] of Object.entries(raw)) {
+    if (Object.keys(out).length >= MAX_PAGE_TEMPLATES) break;
+    const sections = PAGE_ID.test(id) ? resolveTemplate(value) : null;
+    if (sections) out[id] = sections;
+  }
+  return out;
 }
 
 /** Abschnitte der Startseite: die gespeicherte Vorlage oder – solange es keine gibt – die alten Felder */
@@ -344,6 +364,7 @@ export function themeImages(theme: ShopTheme): NonNullable<ShopTheme["heroImage"
   const all = [
     ...(theme.heroImage ? [theme.heroImage] : []),
     ...templateImages(theme.templates.home ?? []),
+    ...Object.values(theme.templates.pages).flatMap(templateImages),
   ];
   return [...new Map(all.map((i) => [i.basePath, i])).values()];
 }

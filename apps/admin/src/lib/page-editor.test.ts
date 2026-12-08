@@ -132,10 +132,15 @@ describe("Eingabe beim Speichern", () => {
   });
 
   it("Form und Grenzen", () => {
-    expect(pageSaveSchema.safeParse({ home: [], stamp: "" }).success).toBe(true);
-    expect(pageSaveSchema.safeParse({ home: "x", stamp: "" }).success).toBe(false);
+    const ok = { target: "home", sections: [], stamp: "" };
+    expect(pageSaveSchema.safeParse(ok).success).toBe(true);
+    expect(
+      pageSaveSchema.safeParse({ ...ok, target: "0b6c2a8e-6a4f-4f53-9d1e-2b8f1c3d4e5f" }).success,
+    ).toBe(true);
+    expect(pageSaveSchema.safeParse({ ...ok, target: "../x" }).success).toBe(false);
+    expect(pageSaveSchema.safeParse({ ...ok, sections: "x" }).success).toBe(false);
     const many = Array.from({ length: TEMPLATE_LIMITS.sections + 1 }, () => ({}));
-    expect(pageSaveSchema.safeParse({ home: many, stamp: "" }).success).toBe(false);
+    expect(pageSaveSchema.safeParse({ ...ok, sections: many }).success).toBe(false);
     expect(stampDate("")).toBeNull();
     expect(stampDate("kaputt")).toBeNull();
     expect(stampDate("2026-12-08T10:00:00.000Z")?.toISOString()).toBe("2026-12-08T10:00:00.000Z");

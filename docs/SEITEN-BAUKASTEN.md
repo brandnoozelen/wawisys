@@ -89,7 +89,8 @@ interface SectionInstance {
 }
 theme.templates = {
   home: SectionInstance[] | null,       // null = aus den alten Feldern abgeleitet (Übergang)
-  // später: product, category, header, footer, pages: { [schluessel]: SectionInstance[] }
+  pages: { [inhaltsseitenId]: SectionInstance[] },  // Landingpages (W3)
+  // später: product, category, header, footer
 }
 ```
 
@@ -99,10 +100,12 @@ theme.templates = {
   (`sections`, `heroTitle`, `usps`, `textBlock` …) abgeleitet – bestehende Shops sehen gleich aus.
   Speichert der Editor das erste Mal, gilt nur noch `templates.home`; die alten Felder bleiben für
   Claude-Werkzeuge bestehen, bis W5 sie umstellt.
-- **Landingpages:** Inhaltsseiten (`content_pages`, kind `page`) bekommen eine Spalte `template`.
-  Leer = Textseite wie bisher; gesetzt = die Seite zeigt die Vorlage `theme.templates.pages[template]`.
-  Titel, Adresse, Menü und SEO bleiben an der Inhaltsseite, die Gestaltung am Theme – wie bei
-  Shopify (Seite + Vorlage). Neue Spalte → Migration, RLS hat die Tabelle schon.
+- **Landingpages:** Die Vorlage einer Inhaltsseite (`content_pages`, kind `page`) liegt unter
+  ihrer ID in `theme.templates.pages`. Ohne Vorlage ist sie eine Textseite wie bisher, mit Vorlage
+  zeigt sie Abschnitte. Titel, Adresse, Menü, Status und SEO bleiben an der Inhaltsseite, die
+  Gestaltung am Theme – wie bei Shopify (Seite + Vorlage). Keine neue Spalte nötig (geändert in
+  W3 gegenüber dem ersten Entwurf mit `content_pages.template`); Vorlagen gelöschter Seiten fallen
+  beim nächsten Speichern weg. Höchstens 30 Landingpages (`MAX_PAGE_TEMPLATES`).
 
 ### 3. Darstellung im Shop (`apps/storefront/src/sections/`)
 

@@ -221,6 +221,7 @@ describe("Shop-Design mit Entwurf", () => {
       home: [
         { id: "b", type: "hero", visible: true, settings: { image: image(name) }, blocks: [] },
       ],
+      pages: {},
     });
     await withTenant(app, tenant, async (tx) => {
       await saveDraft(tx, shopId, theme({ templates: page("vorlage1") as ShopTheme["templates"] }));

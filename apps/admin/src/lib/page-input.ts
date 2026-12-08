@@ -13,7 +13,9 @@ import {
  */
 
 export const pageSaveSchema = z.object({
-  home: z
+  /** „home“ = Startseite, sonst die ID einer Inhaltsseite (Landingpage) */
+  target: z.union([z.literal("home"), z.uuid()]),
+  sections: z
     .array(z.unknown())
     .max(TEMPLATE_LIMITS.sections, `Höchstens ${TEMPLATE_LIMITS.sections} Abschnitte je Seite.`),
   /** Stand des Entwurfs, den der Editor kennt („“ = es gab keinen) */

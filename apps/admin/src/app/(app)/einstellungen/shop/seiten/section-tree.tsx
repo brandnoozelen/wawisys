@@ -29,11 +29,13 @@ const PICK =
 
 /** Aufbau der Seite: Abschnitte, darunter die Blöcke des gewählten Abschnitts */
 export function SectionTree({
+  title,
   sections,
   selection,
   onSelect,
   change,
 }: {
+  title: string;
   sections: Sections;
   selection: Selection;
   onSelect: (selection: Selection) => void;
@@ -42,8 +44,8 @@ export function SectionTree({
   const [dragging, setDragging] = useState<string | null>(null);
 
   return (
-    <nav aria-label="Aufbau der Startseite" className="space-y-1">
-      <h2 className="px-2 pb-1 font-medium">Startseite</h2>
+    <nav aria-label={`Aufbau: ${title}`} className="space-y-1">
+      <h2 className="truncate px-2 pb-1 font-medium">{title}</h2>
       <ol className="space-y-1">
         {sections.map((section, index) => {
           const def: SectionDef = SECTION_TYPES[section.type];
