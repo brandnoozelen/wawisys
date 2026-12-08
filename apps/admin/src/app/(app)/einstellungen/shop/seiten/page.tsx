@@ -7,6 +7,7 @@ import {
   listCategories,
   listContentPages,
   menuContent,
+  pickProducts,
   withTenant,
 } from "@wawisys/db";
 import { pickWidth } from "@wawisys/media/srcset";
@@ -15,10 +16,20 @@ import { PageHeader } from "@/components/page-header";
 import { db } from "@/lib/db";
 import { requirePermission } from "@/lib/session";
 import { convertPageAction } from "./actions";
-import { PageEditor } from "./page-editor";
+import { TARGET_PLACE, type FixedTarget } from "@/lib/page-input";
+import { PageEditor, type EditorTarget } from "./page-editor";
 import { PagePicker } from "./page-picker";
 
 export const metadata: Metadata = { title: "Seiten gestalten" };
+
+/** Feste Vorlagen in der Seitenwahl */
+const FIXED: Record<FixedTarget, { label: string }> = {
+  home: { label: "Startseite" },
+  header: { label: "Kopfbereich (über der Kopfzeile, alle Seiten)" },
+  footer: { label: "Fußbereich (über der Fußzeile, alle Seiten)" },
+  product: { label: "Produktseiten (unter dem Artikel)" },
+  category: { label: "Kategorieseiten (unter der Liste)" },
+};
 
 /**
  * Seiten-Editor (Phase W): Startseite und Landingpages aus Abschnitten, Vorschau mit dem Entwurf.
@@ -40,20 +51,23 @@ export default async function PagesEditorPage({
       categories: await listCategories(tx),
       content: await menuContent(tx),
       pages: (await listContentPages(tx)).filter((p) => p.kind === "page"),
+      // Beispiel für die Vorschau der Produktseiten-Vorlage
+      sample: (await pickProducts(tx, { q: "", limit: 1 })).find((p) => p.active) ?? null,
     };
   });
   if (!data) return <PageHeader title="Seiten gestalten" />;
   const theme = data.design.draft ?? data.design.live;
   const { categories, content, pages } = data;
   const page = seite ? pages.find((p) => p.id === seite) : undefined;
+  const fixed = seite && Object.hasOwn(FIXED, seite) ? (seite as keyof typeof FIXED) : null;
   const choices = [
-    { id: "home", label: "Startseite" },
+    ...Object.entries(FIXED).map(([id, f]) => ({ id, label: f.label })),
     ...pages.map((p) => ({
       id: p.id,
       label: `${p.title}${theme.templates.pages[p.id] ? " · Landingpage" : ""}${p.status === "draft" ? " (Entwurf)" : ""}`,
     })),
   ];
-  const picker = <PagePicker choices={choices} current={page?.id ?? "home"} />;
+  const picker = <PagePicker choices={choices} current={page?.id ?? fixed ?? "home"} />;
 
   if (page && !theme.templates.pages[page.id]) {
     return (
@@ -87,15 +101,41 @@ export default async function PagesEditorPage({
     ...(content.posts.length > 0 ? [{ label: "Blog", href: "/blog" }] : []),
     ...content.posts.map((p) => ({ label: `Beitrag: ${p.title}`, href: `/blog/${p.slug}` })),
   ];
+  const key = fixed ?? "home";
+  const target: EditorTarget = page
+    ? {
+        key: page.id,
+        title: page.title,
+        path: `/seite/${page.slug}`,
+        place: "main",
+        page: { id: page.id, draft: page.status === "draft" },
+      }
+    : {
+        key,
+        title: FIXED[key].label,
+        path:
+          key === "product"
+            ? data.sample
+              ? `/produkt/${data.sample.slug}`
+              : ""
+            : key === "category"
+              ? categories[0]
+                ? `/kategorie/${categories[0].slug}`
+                : ""
+              : "",
+        place: TARGET_PLACE[key],
+        page: null,
+      };
+  const initial = page
+    ? theme.templates.pages[page.id]!
+    : key === "home"
+      ? homeSections(theme)
+      : theme.templates[key];
   return (
     <PageEditor
-      key={page?.id ?? "home"}
-      target={
-        page
-          ? { id: page.id, title: page.title, slug: page.slug, draft: page.status === "draft" }
-          : null
-      }
-      initial={page ? theme.templates.pages[page.id]! : homeSections(theme)}
+      key={target.key}
+      target={target}
+      initial={initial}
       picker={picker}
       data={{
         images: data.images.map((i) => ({

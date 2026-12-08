@@ -235,3 +235,26 @@ describe("Landingpages", () => {
     expect(resolveTheme({}).templates.pages).toEqual({});
   });
 });
+
+describe("Orte und Gruppen", () => {
+  it("Abschnitte nur an erlaubten Orten; Laufband auch im Kopfbereich", () => {
+    const t = resolveTheme({
+      templates: {
+        header: [{ type: "hero" }, { type: "announcement" }],
+        footer: [{ type: "text" }],
+        product: [{ type: "product-grid" }],
+      },
+    });
+    expect(t.templates.header.map((s) => s.type)).toEqual(["announcement"]);
+    expect(t.templates.footer.map((s) => s.type)).toEqual(["text"]);
+    expect(t.templates.product.map((s) => s.type)).toEqual(["product-grid"]);
+    expect(t.templates.category).toEqual([]);
+  });
+
+  it("neues Laufband startet mit zwei Hinweisen", () => {
+    expect(newSection("announcement", "a").blocks.map((b) => b.settings.text)).toEqual([
+      "Kostenloser Versand ab 30 €",
+      "Jeden Monat neu",
+    ]);
+  });
+});

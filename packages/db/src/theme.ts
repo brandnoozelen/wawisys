@@ -233,6 +233,12 @@ export interface ShopTheme {
     home: SectionInstance[] | null;
     /** Landingpages (W3): Vorlage je Inhaltsseite (Schlüssel = ID der Seite) */
     pages: Record<string, SectionInstance[]>;
+    /** Unter jeder Produktseite bzw. Kategorieseite (W3) */
+    product: SectionInstance[];
+    category: SectionInstance[];
+    /** Gruppen auf allen Seiten: über der Kopfzeile, über der Fußzeile (W3) */
+    header: SectionInstance[];
+    footer: SectionInstance[];
   };
 }
 
@@ -260,7 +266,7 @@ export const DEFAULT_THEME: ShopTheme = {
   usps: [],
   textBlock: { title: "", text: "" },
   advanced: DEFAULT_ADVANCED,
-  templates: { home: null, pages: {} },
+  templates: { home: null, pages: {}, product: [], category: [], header: [], footer: [] },
 };
 
 /** Grenzen der Texte: theme-limits.ts */
@@ -330,16 +336,27 @@ export function resolveTheme(raw: unknown): ShopTheme {
       text: str(text.text, "", THEME_LIMITS.textBody),
     },
     advanced: resolveAdvanced(t.advanced),
-    templates: {
-      home: resolveTemplate((t.templates as { home?: unknown } | null | undefined)?.home),
-      pages: resolvePageTemplates((t.templates as { pages?: unknown } | null | undefined)?.pages),
-    },
+    templates: resolveTemplates(t.templates),
   };
 }
 
 /** Höchstzahl Landingpages mit eigener Vorlage */
 export const MAX_PAGE_TEMPLATES = 30;
 const PAGE_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+
+function resolveTemplates(raw: unknown): ShopTheme["templates"] {
+  const t = (raw && typeof raw === "object" ? raw : {}) as Partial<
+    Record<keyof ShopTheme["templates"], unknown>
+  >;
+  return {
+    home: resolveTemplate(t.home),
+    pages: resolvePageTemplates(t.pages),
+    product: resolveTemplate(t.product) ?? [],
+    category: resolveTemplate(t.category) ?? [],
+    header: resolveTemplate(t.header, "header") ?? [],
+    footer: resolveTemplate(t.footer, "footer") ?? [],
+  };
+}
 
 function resolvePageTemplates(raw: unknown): ShopTheme["templates"]["pages"] {
   const out: ShopTheme["templates"]["pages"] = {};
@@ -365,6 +382,12 @@ export function themeImages(theme: ShopTheme): NonNullable<ShopTheme["heroImage"
     ...(theme.heroImage ? [theme.heroImage] : []),
     ...templateImages(theme.templates.home ?? []),
     ...Object.values(theme.templates.pages).flatMap(templateImages),
+    ...[
+      theme.templates.product,
+      theme.templates.category,
+      theme.templates.header,
+      theme.templates.footer,
+    ].flatMap(templateImages),
   ];
   return [...new Map(all.map((i) => [i.basePath, i])).values()];
 }

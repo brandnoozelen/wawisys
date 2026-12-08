@@ -24,6 +24,7 @@ import {
 import type { MenuLink } from "@wawisys/db/menu";
 import { CartButton, CartProvider } from "@/components/cart";
 import { EditorBridge } from "@/components/editor-bridge";
+import { SectionList } from "@/sections/section-list";
 import { loadCartView } from "@/lib/cart";
 import { adminOrigin } from "@/lib/editor";
 import { shopMember } from "@/lib/portal";
@@ -150,6 +151,13 @@ export default async function SiteLayout({ children, params }: Params & { childr
             Vorschau – dieser Shop ist noch nicht geöffnet. Bestellungen sind nur Testbestellungen.
           </p>
         ) : null}
+        {/* Kopfbereich (Phase W): Abschnitte über der Kopfzeile, auf allen Seiten */}
+        <SectionList
+          sections={front.theme.templates.header}
+          front={front}
+          base={base}
+          member={Boolean(member)}
+        />
         <header
           data-wws="kopfzeile"
           className={
@@ -246,6 +254,13 @@ export default async function SiteLayout({ children, params }: Params & { childr
         </header>
 
         <main className="flex-1">{children}</main>
+        {/* Fußbereich (Phase W): Abschnitte über der Fußzeile, auf allen Seiten */}
+        <SectionList
+          sections={front.theme.templates.footer}
+          front={front}
+          base={base}
+          member={Boolean(member)}
+        />
 
         <footer className="shop-footer mt-16 border-t border-border bg-surface-2">
           <div className="mx-auto grid max-w-6xl gap-6 px-4 py-10 text-sm sm:grid-cols-2">

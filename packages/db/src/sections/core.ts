@@ -14,6 +14,7 @@ export const heroSection = defineSection({
   description: "Großes Bild oder Farbfläche mit Überschrift, Text und Knopf.",
   wide: true,
   media: true,
+  places: ["main"],
   settings: {
     title: text({
       label: "Überschrift",
@@ -34,6 +35,7 @@ export const uspsSection = defineSection({
   description: "Schmale Leiste mit kurzen Vorteilen wie „Versand in 1–2 Tagen“.",
   wide: true,
   media: false,
+  places: ["main", "header", "footer"],
   settings: {},
   blocks: {
     usp: defineBlock({

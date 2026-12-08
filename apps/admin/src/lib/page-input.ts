@@ -3,6 +3,7 @@ import {
   resolveTemplate,
   templateImages,
   TEMPLATE_LIMITS,
+  type Place,
   type SectionInstance,
 } from "@wawisys/db/sections";
 
@@ -12,9 +13,20 @@ import {
  * Speicher würde sonst über den eigenen Shop ausgeliefert.
  */
 
+/** Feste Vorlagen im Editor; Ort bestimmt, welche Abschnitte dort stehen dürfen */
+export const FIXED_TARGETS = ["home", "header", "footer", "product", "category"] as const;
+export type FixedTarget = (typeof FIXED_TARGETS)[number];
+export const TARGET_PLACE: Record<FixedTarget, Place> = {
+  home: "main",
+  header: "header",
+  footer: "footer",
+  product: "main",
+  category: "main",
+};
+
 export const pageSaveSchema = z.object({
-  /** „home“ = Startseite, sonst die ID einer Inhaltsseite (Landingpage) */
-  target: z.union([z.literal("home"), z.uuid()]),
+  /** Vorlage (Startseite, Gruppen, Seitentypen) oder die ID einer Inhaltsseite (Landingpage) */
+  target: z.union([z.enum(FIXED_TARGETS), z.uuid()]),
   sections: z
     .array(z.unknown())
     .max(TEMPLATE_LIMITS.sections, `Höchstens ${TEMPLATE_LIMITS.sections} Abschnitte je Seite.`),
@@ -27,8 +39,9 @@ export type PageSaveInput = z.infer<typeof pageSaveSchema>;
 export function checkTemplate(
   raw: unknown[],
   imageDir: string,
+  place: Place = "main",
 ): { ok: true; sections: SectionInstance[] } | { ok: false; error: string } {
-  const sections = resolveTemplate(raw) ?? [];
+  const sections = resolveTemplate(raw, place) ?? [];
   const foreign = templateImages(sections).find((i) => !i.basePath.startsWith(`${imageDir}/`));
   if (foreign) return { ok: false, error: "Bilder bitte über „Bild wählen“ einfügen." };
   return { ok: true, sections };

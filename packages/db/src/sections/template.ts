@@ -5,7 +5,7 @@
  */
 
 import { resolveSettings, type Fields, type ImageValue, type SettingsOf } from "./fields.js";
-import type { SectionDef } from "./registry.js";
+import type { Place, SectionDef } from "./registry.js";
 import { SECTION_TYPES, type SectionType } from "./types.js";
 
 export interface BlockInstance {
@@ -44,10 +44,16 @@ function uniqueId(raw: unknown, type: string, used: Set<string>): string {
 export const isSectionType = (type: unknown): type is SectionType =>
   typeof type === "string" && Object.hasOwn(SECTION_TYPES, type);
 
-export function resolveSection(raw: unknown, used = new Set<string>()): SectionInstance | null {
+export function resolveSection(
+  raw: unknown,
+  used = new Set<string>(),
+  place: Place = "main",
+): SectionInstance | null {
   const r = record(raw);
   if (!isSectionType(r.type)) return null;
   const def: SectionDef = SECTION_TYPES[r.type];
+  // Abschnitte nur an erlaubten Orten (kein Banner im Kopfbereich)
+  if (!def.places.includes(place)) return null;
   const blockIds = new Set<string>();
   const blocks: BlockInstance[] = [];
   for (const b of Array.isArray(r.blocks) ? r.blocks : []) {
@@ -71,13 +77,13 @@ export function resolveSection(raw: unknown, used = new Set<string>()): SectionI
 }
 
 /** null, wenn nichts gespeichert ist (dann gilt die abgeleitete Vorlage) */
-export function resolveTemplate(raw: unknown): SectionInstance[] | null {
+export function resolveTemplate(raw: unknown, place: Place = "main"): SectionInstance[] | null {
   if (!Array.isArray(raw)) return null;
   const used = new Set<string>();
   const out: SectionInstance[] = [];
   for (const entry of raw) {
     if (out.length >= TEMPLATE_LIMITS.sections) break;
-    const section = resolveSection(entry, used);
+    const section = resolveSection(entry, used, place);
     if (section) out.push(section);
   }
   return out;
@@ -86,11 +92,15 @@ export function resolveTemplate(raw: unknown): SectionInstance[] | null {
 /** Neuer Abschnitt mit Standardwerten und Startblöcken */
 export function newSection(type: SectionType, id: string): SectionInstance {
   const def: SectionDef = SECTION_TYPES[type];
-  return resolveSection({
-    id,
-    type,
-    blocks: (def.presetBlocks ?? []).map((b, i) => ({ id: `${b.type}-${i + 1}`, ...b })),
-  })!;
+  return resolveSection(
+    {
+      id,
+      type,
+      blocks: (def.presetBlocks ?? []).map((b, i) => ({ id: `${b.type}-${i + 1}`, ...b })),
+    },
+    new Set(),
+    def.places[0],
+  )!;
 }
 
 /** Einstellungen typisiert lesen – für die Darstellung eines bestimmten Abschnitts */

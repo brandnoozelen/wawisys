@@ -28,7 +28,14 @@ import {
 import { ImageError, storeImage } from "@wawisys/media";
 import { db } from "@/lib/db";
 import { pickHeroImage, themeImageDir } from "@/lib/design";
-import { checkTemplate, pageSaveSchema, stampDate } from "@/lib/page-input";
+import {
+  checkTemplate,
+  FIXED_TARGETS,
+  pageSaveSchema,
+  stampDate,
+  TARGET_PLACE,
+  type FixedTarget,
+} from "@/lib/page-input";
 import { requirePermission } from "@/lib/session";
 import { STORAGE_ROOT } from "@/lib/storage";
 import { shopUrl } from "@/lib/urls";
@@ -67,17 +74,17 @@ export async function savePageAction(
   const parsed = pageSaveSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Ungültig." };
   const { target, stamp } = parsed.data;
-  const checked = checkTemplate(parsed.data.sections, themeImageDir(tenant.tenantId));
+  const place = target in TARGET_PLACE ? TARGET_PLACE[target as FixedTarget] : "main";
+  const checked = checkTemplate(parsed.data.sections, themeImageDir(tenant.tenantId), place);
   if (!checked.ok) return checked;
   try {
     return await withTenant(db, tenant.tenantId, async (tx) => {
       const design = await getDesign(tx);
       if (!design) return { ok: false as const, error: "Kein Shop gefunden." };
       const base = design.draft ?? design.live;
-      const templates =
-        target === "home"
-          ? { ...base.templates, home: checked.sections }
-          : await withPage(tx, base.templates, target, checked.sections);
+      const templates = (FIXED_TARGETS as readonly string[]).includes(target)
+        ? { ...base.templates, [target]: checked.sections }
+        : await withPage(tx, base.templates, target, checked.sections);
       if (!templates) return { ok: false as const, error: "Seite nicht gefunden." };
       await saveDraft(
         tx,

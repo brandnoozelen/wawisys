@@ -710,7 +710,9 @@ Phase G gelten weiter. Schätzung gesamt 15–19 Arbeitstage.
 - ☑ Textblock im Format der Inhaltsseiten (Absätze, Listen, fett, Links; kein HTML), bis 5000 Zeichen
 - ☑ Neuer Abschnitt „Artikel-Auswahl“: neueste, aus einer Kategorie oder eigene Auswahl in fester Reihenfolge (`listStorefrontProducts` mit `ids`), Link „Alle ansehen“
 - ☑ Landingpages: Vorlage je Inhaltsseite in `theme.templates.pages` (ohne Migration, siehe ENTSCHEIDUNGEN 108), Seitenwahl im Editor, „Landingpage anlegen“ (Inhaltsseite als Entwurf + Banner + Textblock), Textseite umwandeln (Text wird erster Textblock) und zurück; im Editor-Modus auch unveröffentlichte Seiten
-- ☐ Kopf- und Fußbereich als Gruppen (Laufband, Kopfzeile, Fußzeile), Vorlagen Produkt und Kategorie
+- ☑ Kopf- und Fußbereich als Gruppen über Kopf- bzw. Fußzeile auf allen Seiten; Kopf- und Fußzeile selbst bleiben fest (Pflichtlinks, Warenkorb). Orte je Abschnitt (`places`: Seite, Kopf-, Fußbereich), geprüft beim Speichern und Lesen
+- ☑ Vorlagen „Produktseiten“ (unter dem Artikel) und „Kategorieseiten“ (unter der Liste), Vorschau mit einem Beispielartikel bzw. der ersten Kategorie
+- ☑ Neuer Abschnitt „Laufband“ (stehend oder laufend, steht bei „weniger Bewegung“ still, Schrift passend zum Hintergrund, Anker `laufband`); transparente Kopfzeile aus, sobald der Kopfbereich etwas zeigt
 - ☐ Medienverwaltung: hochgeladene, nicht mehr genutzte Bilder aufräumen
   **Done:** ☑ lokal: Landingpage „Adventskalender“ mit Banner und Textblock angelegt – als Entwurf 404, im Editor sichtbar, nach Veröffentlichen von Seite und Design live. ☐ im Menü (Menü-Editor, Phase N) und Abnahme im Browser.
 

@@ -142,6 +142,8 @@ export async function headerOverlay(front: Front): Promise<boolean> {
   const { theme } = front;
   if (!theme.advanced.header.transparent) return false;
   if (theme.homeLayout === "ruhig") return false;
+  // Über einem Laufband (Kopfbereich, Phase W) läge die Kopfzeile sonst darauf
+  if (theme.templates.header.some((s) => s.visible)) return false;
   const first = homeSections(theme).find((s) => s.visible);
   if (first?.type !== "hero" || !first.settings.image) return false;
   return ((await headers()).get("x-shop-path") ?? "/").split("?")[0] === "/";

@@ -1,15 +1,17 @@
 "use client";
 
 import { Plus } from "lucide-react";
-import { SECTION_GROUPS, SECTION_TYPES, type SectionType } from "@wawisys/db/sections";
+import { SECTION_GROUPS, SECTION_TYPES, type Place, type SectionType } from "@wawisys/db/sections";
 
 const types = Object.values(SECTION_TYPES);
 
 /** „Abschnitt hinzufügen“: Auswahl nach Gruppen, mit kurzer Beschreibung */
 export function AddSection({
+  place,
   disabled,
   onAdd,
 }: {
+  place: Place;
   disabled: boolean;
   onAdd: (type: SectionType) => void;
 }) {
@@ -24,7 +26,7 @@ export function AddSection({
       </summary>
       <div className="mt-2 space-y-3 rounded-card border border-border p-2">
         {Object.entries(SECTION_GROUPS).map(([group, groupLabel]) => {
-          const inGroup = types.filter((t) => t.group === group);
+          const inGroup = types.filter((t) => t.group === group && t.places.includes(place));
           if (inGroup.length === 0) return null;
           return (
             <div key={group}>

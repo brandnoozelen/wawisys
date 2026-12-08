@@ -5,6 +5,7 @@
  */
 
 import { categoriesSection, heroSection, latestSection, textSection, uspsSection } from "./core.js";
+import { announcementSection } from "./announcement.js";
 import { productGridSection } from "./products.js";
 
 export const SECTION_TYPES = {
@@ -14,6 +15,7 @@ export const SECTION_TYPES = {
   latest: latestSection,
   text: textSection,
   "product-grid": productGridSection,
+  announcement: announcementSection,
 } as const;
 
 export type SectionType = keyof typeof SECTION_TYPES;

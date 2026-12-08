@@ -90,7 +90,10 @@ interface SectionInstance {
 theme.templates = {
   home: SectionInstance[] | null,       // null = aus den alten Feldern abgeleitet (Übergang)
   pages: { [inhaltsseitenId]: SectionInstance[] },  // Landingpages (W3)
-  // später: product, category, header, footer
+  product: SectionInstance[],   // unter jeder Produktseite (W3)
+  category: SectionInstance[],  // unter jeder Kategorieseite (W3)
+  header: SectionInstance[],    // Kopfbereich über der Kopfzeile, alle Seiten (W3)
+  footer: SectionInstance[],    // Fußbereich über der Fußzeile, alle Seiten (W3)
 }
 ```
 

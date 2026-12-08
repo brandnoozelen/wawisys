@@ -33,7 +33,18 @@ export interface SectionDef<
   media: boolean;
   /** Blöcke, mit denen der Abschnitt beim Hinzufügen startet */
   presetBlocks?: { type: string; settings?: Record<string, unknown> }[];
+  /** Wo der Abschnitt stehen darf (Standard: Seiten und Fußbereich) */
+  places: Place[];
 }
+
+/**
+ * Orte für Abschnitte: Inhalt einer Seite (Startseite, Landingpage, unter Produkt- und
+ * Kategorieseiten), Kopfbereich über der Kopfzeile, Fußbereich über der Fußzeile. Kopf- und
+ * Fußzeile selbst bleiben fest (Pflichtlinks, Warenkorb).
+ */
+export const PLACES = ["main", "header", "footer"] as const;
+export type Place = (typeof PLACES)[number];
+const DEFAULT_PLACES: Place[] = ["main", "footer"];
 
 export const SECTION_GROUPS = {
   banner: "Banner",
@@ -48,13 +59,15 @@ export const defineSection = <
   S extends Fields,
   B extends Record<string, BlockDef> = Record<never, BlockDef>,
 >(
-  def: Omit<SectionDef<T, S, B>, "blocks" | "maxBlocks" | "presetBlocks"> & {
+  def: Omit<SectionDef<T, S, B>, "blocks" | "maxBlocks" | "presetBlocks" | "places"> & {
+    places?: Place[];
     blocks?: B;
     maxBlocks?: number;
     presetBlocks?: { type: keyof B & string; settings?: Record<string, unknown> }[];
   },
 ): SectionDef<T, S, B> => ({
   ...def,
+  places: def.places ?? DEFAULT_PLACES,
   blocks: def.blocks ?? ({} as B),
   maxBlocks: def.blocks ? (def.maxBlocks ?? 50) : 0,
 });

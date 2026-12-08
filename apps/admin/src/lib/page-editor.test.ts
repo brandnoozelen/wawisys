@@ -131,12 +131,18 @@ describe("Eingabe beim Speichern", () => {
     ).toBe(false);
   });
 
+  it("im Kopfbereich nur, was dort stehen darf", () => {
+    const r = checkTemplate([{ type: "hero" }, { type: "announcement" }], dir, "header");
+    expect(r.ok && r.sections.map((x) => x.type)).toEqual(["announcement"]);
+  });
+
   it("Form und Grenzen", () => {
     const ok = { target: "home", sections: [], stamp: "" };
     expect(pageSaveSchema.safeParse(ok).success).toBe(true);
     expect(
       pageSaveSchema.safeParse({ ...ok, target: "0b6c2a8e-6a4f-4f53-9d1e-2b8f1c3d4e5f" }).success,
     ).toBe(true);
+    expect(pageSaveSchema.safeParse({ ...ok, target: "header" }).success).toBe(true);
     expect(pageSaveSchema.safeParse({ ...ok, target: "../x" }).success).toBe(false);
     expect(pageSaveSchema.safeParse({ ...ok, sections: "x" }).success).toBe(false);
     const many = Array.from({ length: TEMPLATE_LIMITS.sections + 1 }, () => ({}));

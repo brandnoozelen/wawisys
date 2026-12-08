@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { ChevronDown, ChevronRight, GripVertical, Plus } from "lucide-react";
-import { SECTION_TYPES, type SectionDef } from "@wawisys/db/sections";
+import { SECTION_TYPES, type Place, type SectionDef } from "@wawisys/db/sections";
 import {
   addBlock,
   addSection,
@@ -30,12 +30,14 @@ const PICK =
 /** Aufbau der Seite: Abschnitte, darunter die Blöcke des gewählten Abschnitts */
 export function SectionTree({
   title,
+  place,
   sections,
   selection,
   onSelect,
   change,
 }: {
   title: string;
+  place: Place;
   sections: Sections;
   selection: Selection;
   onSelect: (selection: Selection) => void;
@@ -159,6 +161,7 @@ export function SectionTree({
         })}
       </ol>
       <AddSection
+        place={place}
         disabled={!canAddSection(sections)}
         onAdd={(type) => {
           const next = addSection(sections, type, selection?.section);

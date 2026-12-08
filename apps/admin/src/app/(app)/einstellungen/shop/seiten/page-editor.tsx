@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { Redo2, Undo2 } from "lucide-react";
-import type { SectionInstance } from "@wawisys/db/sections";
+import type { Place, SectionInstance } from "@wawisys/db/sections";
 import { Alert, Button, buttonClass } from "@wawisys/ui";
 import {
   record,
@@ -39,12 +39,16 @@ const STATUS_TEXT: Record<Status, string> = {
  * Seiten-Editor (Phase W): links Aufbau, Mitte Vorschau, rechts Einstellungen. Jede Änderung geht
  * nach kurzer Pause in den Entwurf (mit Konfliktprüfung), danach lädt die Vorschau neu.
  */
-/** Gewählte Landingpage; null = Startseite */
+/** Was der Editor gestaltet: eine Vorlage oder eine Landingpage */
 export interface EditorTarget {
-  id: string;
+  /** „home“, „header“ … oder die ID der Inhaltsseite */
+  key: string;
   title: string;
-  slug: string;
-  draft: boolean;
+  /** Pfad der Vorschau im Shop („“ = Startseite) */
+  path: string;
+  place: Place;
+  /** Nur bei Landingpages */
+  page: { id: string; draft: boolean } | null;
 }
 
 export function PageEditor({
@@ -53,7 +57,7 @@ export function PageEditor({
   picker,
   data,
 }: {
-  target: EditorTarget | null;
+  target: EditorTarget;
   initial: SectionInstance[];
   picker: ReactNode;
   data: EditorData;
@@ -78,7 +82,7 @@ export function PageEditor({
   const stampRef = useRef("");
   const sections = history.present;
 
-  const targetId = target?.id ?? "home";
+  const targetId = target.key;
   const save = useCallback(async () => {
     if (blocked.current || !ready.current) return;
     if (saving.current) return void (again.current = true);
@@ -118,12 +122,12 @@ export function PageEditor({
       stampRef.current = r.stamp;
       ready.current = true;
       setStamp(r.stamp);
-      setUrl(`${r.base}${target ? `/seite/${target.slug}` : ""}?wws_editor=${r.token}`);
+      setUrl(`${r.base}${target.path}?wws_editor=${r.token}`);
       setStatus("bereit");
       // Änderungen, die vor dem Laden gemacht wurden
       if (latest.current !== savedRef.current) void save();
     });
-  }, [save, target]);
+  }, [save, target.path]);
 
   useEffect(() => {
     latest.current = sections;
@@ -189,11 +193,11 @@ export function PageEditor({
           </form>
         </div>
         {picker}
-        {target?.draft ? (
+        {target.page?.draft ? (
           <Alert tone="info">
             Die Seite „{target.title}“ ist noch ein Entwurf – Besucher sehen sie erst, wenn du sie
             unter{" "}
-            <Link href={`/inhalte/${target.id}`} className="underline">
+            <Link href={`/inhalte/${target.page.id}`} className="underline">
               Inhalte
             </Link>{" "}
             veröffentlichst und das Design veröffentlicht ist.
@@ -217,7 +221,8 @@ export function PageEditor({
             className={`${view === "aufbau" ? "" : "hidden"} lg:block ${selected ? "max-lg:hidden" : ""}`}
           >
             <SectionTree
-              title={target?.title ?? "Startseite"}
+              title={target.title}
+              place={target.place}
               sections={sections}
               selection={selection}
               onSelect={setSelection}
@@ -252,8 +257,8 @@ export function PageEditor({
                 <p className="text-sm text-muted">
                   Abschnitt im Aufbau oder in der Vorschau anklicken.
                 </p>
-                {target ? (
-                  <form action={revertPageAction.bind(null, target.id)}>
+                {target.page ? (
+                  <form action={revertPageAction.bind(null, target.page.id)}>
                     <Button type="submit" variant="ghost" disabled={busy}>
                       Wieder als Textseite zeigen
                     </Button>

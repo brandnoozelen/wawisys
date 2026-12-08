@@ -6,3 +6,4 @@ export * from "./types.js";
 export { legacyHome } from "./legacy.js";
 export * from "./core.js";
 export * from "./products.js";
+export * from "./announcement.js";

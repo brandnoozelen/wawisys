@@ -31,6 +31,7 @@ export const CSS_ANCHORS = {
   "produktkachel-titel": "Name in einer Artikelkachel",
   "produkt-titel": "Artikelname auf der Produktseite",
   "kaufen-knopf": "„In den Warenkorb“ auf der Produktseite",
+  laufband: "Laufband (Abschnitt, Phase W)",
 } as const;
 export type CssAnchor = keyof typeof CSS_ANCHORS;
 
