@@ -16,20 +16,16 @@ import { PageHeader } from "@/components/page-header";
 import { db } from "@/lib/db";
 import { requirePermission } from "@/lib/session";
 import { convertPageAction } from "./actions";
-import { TARGET_PLACE, type FixedTarget } from "@/lib/page-input";
+import { TARGET_LABELS, TARGET_PLACE, type FixedTarget } from "@/lib/page-input";
 import { PageEditor, type EditorTarget } from "./page-editor";
 import { PagePicker } from "./page-picker";
 
 export const metadata: Metadata = { title: "Seiten gestalten" };
 
 /** Feste Vorlagen in der Seitenwahl */
-const FIXED: Record<FixedTarget, { label: string }> = {
-  home: { label: "Startseite" },
-  header: { label: "Kopfbereich (über der Kopfzeile, alle Seiten)" },
-  footer: { label: "Fußbereich (über der Fußzeile, alle Seiten)" },
-  product: { label: "Produktseiten (unter dem Artikel)" },
-  category: { label: "Kategorieseiten (unter der Liste)" },
-};
+const FIXED = Object.fromEntries(
+  Object.entries(TARGET_LABELS).map(([id, label]) => [id, { label }]),
+) as Record<FixedTarget, { label: string }>;
 
 /**
  * Seiten-Editor (Phase W): Startseite und Landingpages aus Abschnitten, Vorschau mit dem Entwurf.

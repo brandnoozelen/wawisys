@@ -318,3 +318,14 @@ describe("Abschnitte der ersten Liste (W4)", () => {
     expect(show!.blocks).toHaveLength(3);
   });
 });
+
+describe("Registry als Daten (W5)", () => {
+  it("beschreibt jeden Abschnitt mit Feldern und Blöcken, ohne Funktionen", async () => {
+    const { describeSections } = await import("./describe.js");
+    const list = describeSections();
+    expect(list.map((s) => s.type).sort()).toEqual(Object.keys(SECTION_TYPES).sort());
+    const accordion = list.find((s) => s.type === "accordion")!;
+    expect(accordion.blocks[0]!.settings.map((f) => f.key)).toEqual(["question", "answer"]);
+    expect(JSON.parse(JSON.stringify(list))).toEqual(list);
+  });
+});

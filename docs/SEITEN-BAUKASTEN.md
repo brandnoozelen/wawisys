@@ -101,8 +101,9 @@ theme.templates = {
   Landingpage-Vorlagen, Theme-JSON höchstens 1 MB.
 - **Übergang:** Solange `templates.home` fehlt, wird die Startseite aus den bisherigen Feldern
   (`sections`, `heroTitle`, `usps`, `textBlock` …) abgeleitet – bestehende Shops sehen gleich aus.
-  Speichert der Editor das erste Mal, gilt nur noch `templates.home`; die alten Felder bleiben für
-  Claude-Werkzeuge bestehen, bis W5 sie umstellt.
+  Speichert der Editor das erste Mal, gilt nur noch `templates.home`. Die alten Felder bleiben
+  gespeichert; ändert Claude sie über `wawisys_design_draft`, obwohl die Startseite schon
+  Abschnitte hat, sagt die Antwort, dass das dort nicht wirkt (W5).
 - **Landingpages:** Die Vorlage einer Inhaltsseite (`content_pages`, kind `page`) liegt unter
   ihrer ID in `theme.templates.pages`. Ohne Vorlage ist sie eine Textseite wie bisher, mit Vorlage
   zeigt sie Abschnitte. Titel, Adresse, Menü, Status und SEO bleiben an der Inhaltsseite, die
@@ -141,9 +142,18 @@ Aufbau wie bei bekannten Theme-Editoren, mobil zuerst:
 
 ### 5. Claude (MCP)
 
-`wawisys_design_read` liefert Registry und Vorlagen, ein neues Werkzeug `wawisys_page_draft`
-ändert Vorlagen im Entwurf (gleiche Prüfung, gleiches Limit 30/h). Weiter kein Werkzeug zum
-Veröffentlichen (Entscheidung 37).
+- `wawisys_design_read` liefert zusätzlich `options.page_sections` (die Registry als Daten aus
+  `describeSections()`: Felder mit Art, Grenzen, Standard; Blöcke; erlaubte Orte),
+  `options.page_field_values` (wie Werte je Feldart aussehen) und `pages` (feste Vorlagen,
+  Landingpages mit Status, Kategorien). Der Aufbau selbst steht in `draft.templates`.
+- `wawisys_page_draft` setzt die ganze Abschnittsliste einer Vorlage (`target`) im Entwurf oder
+  legt mit `new_landing_page` eine Landingpage an (Inhaltsseite als Entwurf + Vorlage). Gleiche
+  Prüfung wie der Editor (`checkTemplate`, `lib/page-save.ts`), gleiches Limit von 30
+  Entwurfsänderungen je Stunde. Bilder als Kennung aus `wawisys_design_images` – unbekannte
+  Kennung ist ein Fehler. Unbekannte oder am Ort nicht erlaubte Abschnitte fallen weg, die
+  Antwort sagt wie viele (`dropped`).
+- Weiter kein Werkzeug zum Veröffentlichen (Entscheidung 37). Der Leitfaden
+  `wawisys://design/leitfaden` hat einen Teil „Seiten aus Abschnitten“.
 
 ## Von Figma zum Abschnitt
 
@@ -197,6 +207,57 @@ Abweichungen von der ersten Liste (W4, 09.12.):
 - Die Optik ist vorläufig: Alle Abschnitte lesen Farben, Ecken, Schriften und Abstände aus dem
   Theme. Mit der Figma-Datei werden Maße und Varianten angepasst; Einstellungen und gespeicherte
   Seiten bleiben dabei gültig.
+
+## Neuen Abschnitt bauen (für Entwickler)
+
+Am Beispiel „Zahlen-Leiste“ (`stats`): drei Kennzahlen nebeneinander.
+
+1. **Beschreibung** in `packages/db/src/sections/` (eigene Datei je Thema, z. B. `content.ts`):
+
+   ```ts
+   export const statsSection = defineSection({
+     type: "stats", // englisch, kebab-case – nie umbenennen, steht in gespeicherten Seiten
+     label: "Zahlen-Leiste", // deutsch, allgemein (keine Händlernamen)
+     group: "vertrauen", // Gruppe in „Abschnitt hinzufügen“ (SECTION_GROUPS)
+     description: "Drei bis vier Kennzahlen nebeneinander.",
+     wide: false, // true = volle Breite
+     media: false, // true = kann Bilder zeigen (erster solcher lädt sofort)
+     places: ["main"], // wo erlaubt: main, header, footer (Standard: main, footer)
+     settings: { title: text({ label: "Überschrift", max: 80 }) },
+     blocks: {
+       stat: defineBlock({
+         label: "Zahl",
+         settings: {
+           value: text({ label: "Zahl", max: 12 }),
+           label: text({ label: "Beschriftung", max: 40 }),
+         },
+       }),
+     },
+     maxBlocks: 4,
+     presetBlocks: [{ type: "stat" }, { type: "stat" }, { type: "stat" }],
+   });
+   ```
+
+   Feldarten: `text`, `textarea`, `richtext`, `image`, `product`, `products`, `category`, `link`,
+   `select`, `range`, `toggle`, `color`. Jede prüft ihren Wert selbst; eine neue Feldart braucht
+   `resolveField`, ein Eingabefeld in `apps/admin/.../seiten/field-input.tsx` und einen Eintrag in
+   `FIELD_VALUES` (MCP).
+
+2. **Eintragen** in `SECTION_TYPES` (`types.ts`) und, bei neuer Datei, in `index.ts`.
+3. **Renderer** in `apps/storefront/src/sections/` (Server-Komponente, `Renderer<"stats">`) und in
+   `RENDERERS` (`section-list.tsx`) eintragen – fehlt er, schlägt der Typcheck fehl. Werte mit
+   `settingsOf`/`blocksOf` lesen; nichts zu zeigen → `null`. Nur Design-Tokens (Klassen wie
+   `bg-brand`, `rounded-card`, `shop-button`, `shop-card`); Farben aus Einstellungen über
+   `surface()` aus `components/home/parts.tsx`, nie Hex im Code. Touch-Ziele ≥ 44 px, Bewegung
+   nur ohne `prefers-reduced-motion`.
+4. **Anker** `data-wws="…"` am Abschnitt und in `CSS_ANCHORS` (`theme-css.ts`); der Test in
+   `anchors.test.ts` prüft beides.
+5. **Tests** in `sections.test.ts`: Standardwerte gültig, Grenzen, besondere Felder.
+6. **Nichts sonst:** Formular im Editor, Auswahl „Abschnitt hinzufügen“, Prüfung beim Speichern
+   und die Beschreibung für Claude entstehen aus der Registry.
+7. **Ändern ohne Bruch:** Neue Einstellungen bekommen einen Standardwert, der das bisherige
+   Aussehen ergibt. Einstellungen umbenennen oder `type` ändern bricht gespeicherte Seiten –
+   stattdessen neue Einstellung anlegen und die alte noch lesen.
 
 ## Was bewusst nicht kommt
 

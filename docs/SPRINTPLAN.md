@@ -730,10 +730,14 @@ Phase G gelten weiter. Schätzung gesamt 15–19 Arbeitstage.
 
 ### Sprint W5 – Claude, Doku, Weitergabe (1–2 Tage)
 
-- ☐ `wawisys_design_read` kennt Registry und Vorlagen, neues Werkzeug `wawisys_page_draft`; Leitfaden ergänzt. Bis dahin wirken Claudes Änderungen an Banner-Texten, Vorteilen und Textblock nur bei Shops ohne gespeicherte Vorlage
-- ☐ Hilfe im Admin, Anleitung „Neuen Abschnitt bauen“ für Entwickler
-- ☐ Pull Request an `wawisys/wawisys`
+- ☑ `wawisys_design_read` kennt Registry, Seiten und Kategorien; neues Werkzeug
+  `wawisys_page_draft` (Vorlagen und neue Landingpages im Entwurf); Leitfaden ergänzt;
+  `wawisys_design_draft` sagt, wenn alte Startseiten-Felder nicht mehr wirken (09.12.)
+- ☑ Hilfe im Admin („Seiten gestalten“), Anleitung „Neuen Abschnitt bauen“ in SEITEN-BAUKASTEN.md
+- ☐ Pull Request an `wawisys/wawisys` (Text liegt bereit, braucht Zugriff aufs Repo)
   **Done:** Claude baut über MCP eine Landingpage im Entwurf, der Inhaber veröffentlicht im Admin.
+  Lokal geprüft am 09.12. (Landingpage mit Banner, Boxen, FAQ über den MCP-Endpunkt; im Editor
+  sichtbar, live erst nach Veröffentlichen).
 
 ## Phase P – Funktionen nach dem Wechsel (Phase 2 aus dem Konzept)
 

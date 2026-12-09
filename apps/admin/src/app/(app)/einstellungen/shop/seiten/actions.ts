@@ -7,17 +7,12 @@ import {
   ContentError,
   createPreviewToken,
   getContentPage,
-  listContentPages,
-  saveContentPage,
   DesignError,
   DraftConflictError,
   getDesign,
-  MAX_PAGE_TEMPLATES,
   pickProducts,
   saveDraft,
   withTenant,
-  type ShopTheme,
-  type Tx,
 } from "@wawisys/db";
 import {
   newSection,
@@ -30,12 +25,12 @@ import { db } from "@/lib/db";
 import { pickHeroImage, themeImageDir } from "@/lib/design";
 import {
   checkTemplate,
-  FIXED_TARGETS,
   pageSaveSchema,
   stampDate,
   TARGET_PLACE,
   type FixedTarget,
 } from "@/lib/page-input";
+import { createLandingPage, saveTemplate } from "@/lib/page-save";
 import { requirePermission } from "@/lib/session";
 import { STORAGE_ROOT } from "@/lib/storage";
 import { shopUrl } from "@/lib/urls";
@@ -79,21 +74,12 @@ export async function savePageAction(
   if (!checked.ok) return checked;
   try {
     return await withTenant(db, tenant.tenantId, async (tx) => {
-      const design = await getDesign(tx);
-      if (!design) return { ok: false as const, error: "Kein Shop gefunden." };
-      const base = design.draft ?? design.live;
-      const templates = (FIXED_TARGETS as readonly string[]).includes(target)
-        ? { ...base.templates, [target]: checked.sections }
-        : await withPage(tx, base.templates, target, checked.sections);
-      if (!templates) return { ok: false as const, error: "Seite nicht gefunden." };
-      await saveDraft(
-        tx,
-        design.shopId,
-        { ...base, templates },
-        { by: session.user.name, expected: stampDate(stamp) },
-      );
-      const next = (await getDesign(tx))?.draftUpdatedAt?.toISOString() ?? "";
-      return { ok: true as const, stamp: next, sections: checked.sections };
+      const saved = await saveTemplate(tx, target, checked.sections, {
+        by: session.user.name,
+        expected: stampDate(stamp),
+      });
+      if (!saved) return { ok: false as const, error: "Seite nicht gefunden." };
+      return { ok: true as const, stamp: saved.stamp, sections: checked.sections };
     });
   } catch (error) {
     if (error instanceof DraftConflictError) {
@@ -103,7 +89,8 @@ export async function savePageAction(
         error: "Der Entwurf wurde inzwischen woanders geändert. Bitte die Seite neu laden.",
       };
     }
-    if (error instanceof DesignError) return { ok: false, error: error.message };
+    if (error instanceof DesignError || error instanceof ContentError)
+      return { ok: false, error: error.message };
     throw error;
   } finally {
     revalidatePath("/einstellungen/shop");
@@ -158,43 +145,17 @@ export async function findProductsAction(
   return { ok: true, products };
 }
 
-type Templates = ShopTheme["templates"];
-
-/**
- * Vorlage einer Landingpage setzen (null = entfernen, die Seite zeigt wieder ihren Text). Nur für
- * eigene Inhaltsseiten (RLS); Vorlagen gelöschter Seiten fallen dabei weg.
- */
-async function withPage(
-  tx: Tx,
-  templates: Templates,
-  pageId: string,
-  sections: SectionInstance[] | null,
-): Promise<Templates | null> {
-  const page = await getContentPage(tx, pageId);
-  if (!page || page.kind !== "page") return null;
-  const existing = new Set((await listContentPages(tx)).map((p) => p.id));
-  const pages = Object.fromEntries(
-    Object.entries(templates.pages).filter(([id]) => existing.has(id) && id !== pageId),
-  );
-  if (sections) pages[pageId] = sections;
-  return { ...templates, pages };
-}
-
 /** Textseite mit Abschnitten gestalten: Start mit einem Textblock aus ihrem bisherigen Text */
 export async function convertPageAction(pageId: unknown): Promise<void> {
   const { session, tenant } = await requirePermission("shop:design");
   const id = z.uuid().safeParse(pageId);
   if (!id.success) redirect(EDITOR_PATH);
   await withTenant(db, tenant.tenantId, async (tx) => {
-    const design = await getDesign(tx);
     const page = await getContentPage(tx, id.data);
-    if (!design || !page) return;
-    const base = design.draft ?? design.live;
+    if (!page) return;
     const text = newSection("text", "text-1");
     text.settings = { title: "", text: page.body.slice(0, TEXT_SECTION_MAX) };
-    const templates = await withPage(tx, base.templates, page.id, [text]);
-    if (templates)
-      await saveDraft(tx, design.shopId, { ...base, templates }, { by: session.user.name });
+    await saveTemplate(tx, page.id, [text], { by: session.user.name });
   });
   redirect(`${EDITOR_PATH}?seite=${id.data}`);
 }
@@ -204,14 +165,9 @@ export async function revertPageAction(pageId: unknown): Promise<void> {
   const { session, tenant } = await requirePermission("shop:design");
   const id = z.uuid().safeParse(pageId);
   if (!id.success) redirect(EDITOR_PATH);
-  await withTenant(db, tenant.tenantId, async (tx) => {
-    const design = await getDesign(tx);
-    if (!design) return;
-    const base = design.draft ?? design.live;
-    const templates = await withPage(tx, base.templates, id.data, null);
-    if (templates)
-      await saveDraft(tx, design.shopId, { ...base, templates }, { by: session.user.name });
-  });
+  await withTenant(db, tenant.tenantId, (tx) =>
+    saveTemplate(tx, id.data, null, { by: session.user.name }),
+  );
   redirect(`${EDITOR_PATH}?seite=${id.data}`);
 }
 
@@ -224,32 +180,10 @@ export async function createLandingPageAction(title: unknown): Promise<Result<ob
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Ungültig." };
   let pageId = "";
   try {
-    await withTenant(db, tenant.tenantId, async (tx) => {
-      const design = await getDesign(tx);
-      if (!design) throw new ContentError("Kein Shop gefunden.");
-      const page = await saveContentPage(tx, tenant.tenantId, {
-        kind: "page",
-        title: parsed.data,
-        body: "",
-        status: "draft",
-      });
-      pageId = page.id;
-      const base = design.draft ?? design.live;
-      const hero = newSection("hero", "hero-1");
-      hero.settings = { ...hero.settings, title: parsed.data };
-      const templates = await withPage(tx, base.templates, page.id, [
-        hero,
-        newSection("text", "text-1"),
-      ]);
-      if (Object.keys(templates?.pages ?? {}).length > MAX_PAGE_TEMPLATES)
-        throw new ContentError(`Höchstens ${MAX_PAGE_TEMPLATES} Landingpages.`);
-      await saveDraft(
-        tx,
-        design.shopId,
-        { ...base, templates: templates! },
-        { by: session.user.name },
-      );
-    });
+    const page = await withTenant(db, tenant.tenantId, (tx) =>
+      createLandingPage(tx, tenant.tenantId, parsed.data, null, { by: session.user.name }),
+    );
+    pageId = page.id;
   } catch (error) {
     if (error instanceof ContentError || error instanceof DesignError)
       return { ok: false, error: error.message };
