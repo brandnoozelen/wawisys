@@ -31,6 +31,7 @@ export const renderHero: Renderer<"hero"> = async (section, { front, base, membe
       theme={{ ...theme, heroText: s.text, heroCta: s.cta, heroImage: s.image }}
       layout={theme.homeLayout}
       title={s.title || front.shop.name}
+      badge={s.badge}
       ctaHref={ctaHref}
       priority={priority}
     />

@@ -18,3 +18,11 @@ export const newestProducts = cache((tenantId: string, member: boolean, limit: n
 /** Eigener Pfad bekommt die Basis des Shops, fremde Ziele bleiben */
 export const shopHref = (base: string, href: string) =>
   href.startsWith("/") ? `${base}${href}` : href;
+
+/** Von Hand gewählte Artikel in der gewählten Reihenfolge; unsichtbare fallen weg */
+export async function pickedProducts(tenantId: string, member: boolean, ids: string[]) {
+  if (ids.length === 0) return [];
+  return withTenant(db, tenantId, (tx) =>
+    listStorefrontProducts(tx, { ids, member, limit: ids.length }),
+  );
+}

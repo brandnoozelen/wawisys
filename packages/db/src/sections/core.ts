@@ -22,6 +22,7 @@ export const heroSection = defineSection({
       help: "Leer = Name des Shops",
     }),
     text: textarea({ label: "Text", max: THEME_LIMITS.heroText }),
+    badge: text({ label: "Badge", max: 24, help: "Runder Aufkleber, z. B. „Neu“" }),
     cta: text({ label: "Knopf", max: THEME_LIMITS.heroCta, default: "Jetzt entdecken" }),
     ctaLink: link({ label: "Ziel des Knopfs", help: "Leer = alle Artikel" }),
     image: image({ label: "Bild" }),

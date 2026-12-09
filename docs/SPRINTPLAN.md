@@ -718,8 +718,13 @@ Phase G gelten weiter. Schätzung gesamt 15–19 Arbeitstage.
 
 ### Sprint W4 – Abschnitte aus einem Shop-Layout (6–8 Tage)
 
-- ☐ Figma-Seitenlayout zerlegen (Liste in SEITEN-BAUKASTEN.md), fehlende Tokens über den G5-Import
-- ☐ Je Abschnitt: Registry, Renderer, Anker in `CSS_ANCHORS`, Tests; 360/1280 px ohne Überlauf
+- ☑ Abschnitte nach der ersten Liste (SEITEN-BAUKASTEN.md): Banner mit Badge,
+  Logo-Leiste, Aktionsbanner, Akkordeon/FAQ, Schritte, Boxen-Kacheln, Artikel-Auswahl als Slider,
+  Produkt-Showcase, Bild mit Text, Wort-Wechsler, Kundenstimmen – je Registry, Renderer, Anker in
+  `CSS_ANCHORS`, Tests (09.12.)
+- ☐ Newsletter: erst mit einer Newsletter-Anmeldung (Double-Opt-in), eigene Funktion
+- ☐ Figma-Seitenlayout zerlegen, Optik der Abschnitte anpassen, fehlende Tokens über den G5-Import
+- ☐ 360/1280 px ohne Überlauf im Browser geprüft
 - ☐ Startseite des Vorbild-Shops im Editor nachgebaut
   **Done:** Startseite des Vorbild-Shops im Editor gebaut, Lighthouse mobil ≥ 95, Barrierefreiheit 100; derselbe Abschnitt in einem anderen Shop mit dessen Farben.
 

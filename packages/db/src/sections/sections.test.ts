@@ -258,3 +258,63 @@ describe("Orte und Gruppen", () => {
     ]);
   });
 });
+
+describe("Abschnitte der ersten Liste (W4)", () => {
+  it("neue Abschnitte starten mit gültigen Blöcken und bleiben beim Speichern gleich", () => {
+    for (const type of [
+      "box-tiles",
+      "product-showcase",
+      "promo",
+      "word-rotator",
+      "image-text",
+      "accordion",
+      "steps",
+      "logos",
+      "testimonials",
+    ] as const) {
+      const section = newSection(type, `s-${type}`);
+      expect(resolveTemplate([section])).toEqual([section]);
+      expect(section.blocks.length).toBeLessThanOrEqual(SECTION_TYPES[type].maxBlocks);
+    }
+  });
+
+  it("Boxen: Artikel nur als UUID, Spalten begrenzt, Farbe nur als Hex", () => {
+    const [box] = resolveTemplate([
+      {
+        id: "b",
+        type: "box-tiles",
+        settings: { columns: 9, aspect: "rund" },
+        blocks: [
+          { id: "x", type: "box", settings: { product: "drop table", background: "red" } },
+          { id: "y", type: "box", settings: { product: "AAAAAAAA-0000-4000-8000-000000000001" } },
+        ],
+      },
+    ])!;
+    expect(box!.settings).toMatchObject({ columns: 4, aspect: "hochkant" });
+    expect(box!.blocks.map((b) => b.settings.product)).toEqual([
+      null,
+      "aaaaaaaa-0000-4000-8000-000000000001",
+    ]);
+    expect(box!.blocks[0]!.settings.background).toBeNull();
+  });
+
+  it("Artikel-Auswahl kennt Raster und Slider; Banner hat ein Badge", () => {
+    const [grid, hero] = resolveTemplate([
+      { id: "g", type: "product-grid", settings: { display: "slider" } },
+      { id: "h", type: "hero", settings: { badge: "x".repeat(40) } },
+    ])!;
+    expect(grid!.settings.display).toBe("slider");
+    expect(String(hero!.settings.badge)).toHaveLength(24);
+  });
+
+  it("Akkordeon höchstens 30 Fragen, Showcase höchstens 3 Artikel", () => {
+    const many = (type: string, n: number) =>
+      Array.from({ length: n }, (_, i) => ({ id: `b${i}`, type, settings: {} }));
+    const [acc, show] = resolveTemplate([
+      { id: "a", type: "accordion", blocks: many("item", 40) },
+      { id: "s", type: "product-showcase", blocks: many("item", 5) },
+    ])!;
+    expect(acc!.blocks).toHaveLength(30);
+    expect(show!.blocks).toHaveLength(3);
+  });
+});

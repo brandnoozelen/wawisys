@@ -2,7 +2,16 @@ import { SECTION_TYPES, type SectionInstance, type SectionType } from "@wawisys/
 import type { Front } from "@/lib/front";
 import { renderCategories, renderHero, renderLatest, renderText, renderUsps } from "./core";
 import { renderAnnouncement } from "./announcement";
-import { renderProductGrid } from "./products";
+import { renderBoxTiles, renderProductGrid, renderShowcase } from "./products";
+import {
+  renderAccordion,
+  renderImageText,
+  renderLogos,
+  renderPromo,
+  renderSteps,
+  renderTestimonials,
+  renderWordRotator,
+} from "./content";
 import type { Renderer, SectionContext } from "./types";
 
 /**
@@ -17,6 +26,15 @@ const RENDERERS: { [K in SectionType]: Renderer<K> } = {
   text: renderText,
   "product-grid": renderProductGrid,
   announcement: renderAnnouncement,
+  "box-tiles": renderBoxTiles,
+  "product-showcase": renderShowcase,
+  promo: renderPromo,
+  "word-rotator": renderWordRotator,
+  "image-text": renderImageText,
+  accordion: renderAccordion,
+  steps: renderSteps,
+  logos: renderLogos,
+  testimonials: renderTestimonials,
 };
 
 const render = (section: SectionInstance, ctx: SectionContext) =>

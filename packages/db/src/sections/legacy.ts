@@ -18,6 +18,7 @@ export function legacyHome(theme: ShopTheme): SectionInstance[] {
           settings: {
             title: theme.heroTitle,
             text: theme.heroText,
+            badge: "",
             cta: theme.heroCta,
             ctaLink: "",
             image: theme.heroImage,

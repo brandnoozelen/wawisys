@@ -6,7 +6,16 @@
 
 import { categoriesSection, heroSection, latestSection, textSection, uspsSection } from "./core.js";
 import { announcementSection } from "./announcement.js";
-import { productGridSection } from "./products.js";
+import { boxTilesSection, productGridSection, showcaseSection } from "./products.js";
+import {
+  accordionSection,
+  imageTextSection,
+  logosSection,
+  promoSection,
+  stepsSection,
+  testimonialsSection,
+  wordRotatorSection,
+} from "./content.js";
 
 export const SECTION_TYPES = {
   hero: heroSection,
@@ -16,6 +25,15 @@ export const SECTION_TYPES = {
   text: textSection,
   "product-grid": productGridSection,
   announcement: announcementSection,
+  "box-tiles": boxTilesSection,
+  "product-showcase": showcaseSection,
+  promo: promoSection,
+  "word-rotator": wordRotatorSection,
+  "image-text": imageTextSection,
+  accordion: accordionSection,
+  steps: stepsSection,
+  logos: logosSection,
+  testimonials: testimonialsSection,
 } as const;
 
 export type SectionType = keyof typeof SECTION_TYPES;
